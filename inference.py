@@ -65,7 +65,13 @@ class RoadDamageDetector:
             self.config["box_score_thresh"],
             self.config["detections_per_img"],
         )
-        state_dict = torch.load(model_dir / "model.pth", map_location="cpu", weights_only=True)
+        weights = model_dir / "model.pth"
+        if weights.stat().st_size < 1_000_000 and weights.read_bytes().startswith(b"version https://git-lfs"):
+            raise RuntimeError(
+                "model/model.pth is a Git LFS pointer, not the real weights. Run 'git lfs install' and "
+                "'git lfs pull', or download model.pth from the repository's Releases page into model/."
+            )
+        state_dict = torch.load(weights, map_location="cpu", weights_only=True)
         self.model.load_state_dict(state_dict, strict=True)
         self.model.eval()
 

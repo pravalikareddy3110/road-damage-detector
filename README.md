@@ -29,6 +29,8 @@ report/              Milestone3_report.pdf and the script that builds it
 ## How to run it (Windows, PowerShell)
 
 Needs Python 3.10–3.12 and Git (with Git LFS, because `model.pth` is stored with LFS).
+If you use GitHub's *Download ZIP* instead of `git clone`, the ZIP contains only a small placeholder for `model/model.pth`:
+download the real file from the [v1.0 release](https://github.com/pravalikareddy3110/road-damage-detector/releases/tag/v1.0) and put it in `model/`.
 
 ```powershell
 git lfs install
@@ -42,6 +44,7 @@ python app.py
 
 Then open <http://127.0.0.1:5000> in a browser and upload a JPG or PNG road photo.
 
+If PowerShell refuses to run `Activate.ps1` ("running scripts is disabled"), run `Set-ExecutionPolicy -Scope Process Bypass` in that window first.
 On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
 
 ## How to test it

@@ -116,7 +116,7 @@ th, td {{ border: 1px solid #cfd5de; padding: 3px 6px; text-align: left; vertica
 th {{ background: #eef2f7; }} td.ok {{ color: #067647; font-weight: 700; }} td.bad {{ color: #b42318; font-weight: 700; }}
 pre {{ background: #f5f7fa; border: 1px solid #dde1e7; padding: 6px 8px; font-size: 7.8pt; white-space: pre-wrap; margin: 4px 0; }}
 code {{ font-family: Consolas, monospace; font-size: 8.6pt; }}
-.shots {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }} .shots img {{ width: 100%; border: 1px solid #cfd5de; }}
+.shots {{ display: grid; grid-template-columns: 1fr; gap: 6px; justify-items: center; }} .shots img {{ border: 1px solid #cfd5de; }} .shots figure {{ text-align: center; }}
 .unseen {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }}
 figure {{ margin: 0; }} figure img {{ width: 100%; height: 140px; object-fit: cover; border: 1px solid #cfd5de; }} .shots figure img {{ height: auto; }} figcaption {{ font-size: 8pt; color: #333; }}
 .cap {{ font-size: 8.5pt; color: #555; margin-top: 2px; }}
@@ -127,9 +127,9 @@ figure {{ margin: 0; }} figure img {{ width: 100%; height: 140px; object-fit: co
 
 <h2>1. The export</h2>
 <p>The Milestone 2 weights only lived in Colab's temporary <code>/content</code> folder, so they were lost when the runtime was recycled. I retrained the same model with the same recipe
-(COCO-pretrained, SGD, 5 epochs at lr 0.005 then 5 at lr 0.001, India train split 80 % with seed 42) in <code>colab/Milestone3_export.ipynb</code>.
+(COCO-pretrained, SGD, 5 epochs at lr 0.005 then 5 at lr 0.001, 80/20 India train/validation split with seed 42) in <code>colab/Milestone3_export.ipynb</code>. One change: the records are now sorted by file name before splitting, so the split is reproducible on any machine. The validation images are therefore not exactly the ones used in Milestone 2, and the numbers below are not directly comparable with it.
 This time the notebook saves a checkpoint to Google Drive after every epoch and keeps the epoch with the best validation mAP@50 (epoch {best['epoch']}, mAP@50 {best['val_map50']:.3f}).
-Final validation results: mAP@50 <b>{cfg['val_map50']:.3f}</b>, mAP@50:95 {cfg['val_map']:.3f}; per class AP {esc(ap_text)}; Czech cross-country mAP@50 {cfg['czech_map50']:.3f}. The test set is still untouched.</p>
+Final validation results: mAP@50 <b>{cfg['val_map50']:.3f}</b>, mAP@50:95 {cfg['val_map']:.3f}; per class AP {esc(ap_text)}; Czech cross-country set (my Milestone 2 test set, evaluated again on the retrained model) mAP@50 {cfg['czech_map50']:.3f}.</p>
 <table><tr><th>Artefact leaving Colab</th><th>What it is and why the app needs it</th></tr>
 <tr><td><code>model.pth</code> (≈{(ROOT / 'model' / 'model.pth').stat().st_size / 1e6:.0f} MB)</td><td><code>state_dict</code> of the best checkpoint. It holds only the weights, no pickled code, and is loaded with <code>weights_only=True</code>.</td></tr>
 <tr><td><code>config.json</code></td><td>Architecture name, number of classes, class labels (RDD code → name), preprocessing, the model's internal resize/normalise settings, score threshold (0.05), detections per image (100), the display threshold used by the app ({cfg['display_score_threshold']}), torch/torchvision versions ({cfg['torch_version']} / {cfg['torchvision_version']}) and the validation metrics shown on the page.</td></tr>
@@ -148,8 +148,8 @@ The <b>model/</b> folder holds only data files. Swapping in a retrained model me
 
 <h2>3. The interface</h2>
 <div class="shots">
- <figure><img src="{img(EV / 'screenshot_input.png', 900)}"><figcaption>Input: the upload page, with the statement of what the system is for.</figcaption></figure>
- <figure><img src="{img(EV / 'screenshot_result.png', 900)}"><figcaption>Result: boxes drawn on the photo, each damage type with its confidence, the prediction time, and the same purpose statement.</figcaption></figure>
+ <figure><img style="width:78%" src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input: the upload page, with the statement of what the system is for.</figcaption></figure>
+ <figure><img style="width:78%" src="{img(EV / 'screenshot_result.png', 1400)}"><figcaption>Result: boxes drawn on the photo, each damage type with its confidence, the prediction time, and the same purpose statement.</figcaption></figure>
 </div>
 <p>The result page shows the <b>prediction</b> (damage found or not, and how many regions), the <b>confidence</b> of each region as a percentage and a bar, and the image with coloured boxes.
 Only detections at or above {cfg['display_score_threshold']:.0%} are drawn. If none pass, the page says so and still reports the strongest candidate, so the user can see how close it came.
@@ -174,14 +174,15 @@ For a detector the “probabilities” are the per-box class scores. The table s
 <tr><td>{esc(timing['cpu'])}</td><td>{timing['torch_threads']}</td><td>{timing['image_size'][0]}×{timing['image_size'][1]}</td>
 <td><b>{timing['forward_ms_mean'] / 1000:.2f} s</b> ± {timing['forward_ms_std'] / 1000:.2f} (mean of {timing['runs']}, after 1 warm-up)</td>
 <td>{timing['end_to_end_ms_mean'] / 1000:.2f} s (min {timing['end_to_end_ms_min'] / 1000:.2f}, max {timing['end_to_end_ms_max'] / 1000:.2f})</td><td>{timing['model_load_seconds']:.1f} s</td></tr></table>
-<p>PyTorch {esc(timing['torch_version'])}, measured with <code>scripts/time_inference.py</code>. Under two seconds per photo is fine for a tool where someone uploads one photo at a time, but far too slow for live dash-cam video. The model upsamples every image to 800 px on its shorter side, which dominates the cost.</p></div>
+<p>PyTorch {esc(timing['torch_version'])}, measured with <code>scripts/time_inference.py</code>. Under two seconds per photo is fine for a tool where someone uploads one photo at a time, but far too slow for live dash-cam video. The model upsamples every image to 800 px on its shorter side, which dominates the cost. Larger photos take longer: the model resizes the 1024×685 photo in the result screenshot to about 1196×800, half as many pixels again as the 800×800 timing image, and in the app the four unseen photos took 2.2–3.6 s each (the laptop's speed also varies between runs).</p></div>
 
 <div class="keep"><h2>5. How to run it</h2>
 <pre>git lfs install
 git clone {REPO_URL}.git
 cd road-damage-detector
 python -m venv .venv
-.venv\\Scripts\\Activate.ps1                     # macOS/Linux: source .venv/bin/activate
+.venv\\Scripts\\Activate.ps1                     # if blocked: Set-ExecutionPolicy -Scope Process Bypass
+                                               # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 python app.py                                  # then open http://127.0.0.1:5000
 

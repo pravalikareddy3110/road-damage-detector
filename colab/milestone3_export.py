@@ -191,7 +191,7 @@ for a in ax: a.axvline(5.5, ls="--", c="grey"); a.grid(alpha=.3)
 plt.tight_layout(); plt.savefig(f"{OUT_DIR}/training_curves.png", dpi=150); plt.show()
 
 # %%
-# 7. Final metrics of the best checkpoint (validation + Czech cross-country). Test set still untouched.
+# 7. Final metrics of the best checkpoint (India validation + Czech cross-country set).
 model.load_state_dict(torch.load(BEST, map_location=device))
 val = evaluate(model, val_loader)
 cz = evaluate(model, czech_loader)
