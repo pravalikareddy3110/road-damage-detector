@@ -68,12 +68,12 @@ def predict():
         image, result = run(data)
     except (UploadError, InvalidImageError) as exc:
         return render_template("index.html", config=detector.config, error=str(exc)), 400
-    annotated = detector.draw(image, result["shown"])
+    # Boxes are drawn in the page as HTML overlays (animated, hoverable), so send the clean photo.
     return render_template(
         "result.html",
         filename=filename,
         result=result,
-        image_url=to_data_url(annotated),
+        image_url=to_data_url(image),
         config=detector.config,
     )
 

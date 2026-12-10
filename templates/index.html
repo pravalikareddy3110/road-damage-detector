@@ -1,14 +1,35 @@
 {% extends "base.html" %}
 {% block content %}
   {% if error %}
-  <div class="card error">{{ error }}</div>
+  <div class="alert" role="alert">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
+    <span>{{ error }}</span>
+  </div>
   {% endif %}
-  <div class="card">
+
+  <section class="card reveal">
     <h2>Upload a road photo</h2>
     <p class="meta">JPG or PNG, up to 10 MB. A photo taken from a car or while walking along the road works best.</p>
-    <form action="/predict" method="post" enctype="multipart/form-data">
-      <input type="file" name="image" accept=".jpg,.jpeg,.png">
-      <button type="submit">Detect damage</button>
+
+    <form id="upload" action="/predict" method="post" enctype="multipart/form-data">
+      <label class="drop" id="drop">
+        <input type="file" name="image" id="file" accept=".jpg,.jpeg,.png">
+        <div class="icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </div>
+        <strong>Drop a road photo here</strong>
+        <span>or <span class="browse">browse your files</span></span>
+      </label>
+
+      <div class="preview" id="preview">
+        <div class="scan"><img id="thumb" alt="Selected photo preview"></div>
+        <div><div class="name" id="fname"></div><div class="size" id="fsize"></div></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" id="go"><span class="spinner"></span><span class="txt">Detect damage</span></button>
+        <span class="hint" id="hint">Choose a photo to start.</span>
+      </div>
     </form>
-  </div>
+  </section>
 {% endblock %}

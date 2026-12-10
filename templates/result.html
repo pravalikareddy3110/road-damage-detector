@@ -1,31 +1,58 @@
 {% extends "base.html" %}
 {% block content %}
-  <div class="card">
-    {% if result.damage_found %}
-      <p class="verdict found">Damage detected: {{ result.shown|length }} region{{ "s" if result.shown|length != 1 }}</p>
-      <p class="meta">Highest confidence: {{ "%.1f"|format(result.shown[0].score * 100) }}% ({{ result.shown[0].label }})</p>
-    {% else %}
-      <p class="verdict none">No damage above {{ "%.0f"|format(config.display_score_threshold * 100) }}% confidence</p>
-      <p class="meta">Strongest candidate: {{ "%.1f"|format(result.top_score * 100) }}%{% if result.detections %} ({{ result.detections[0].label }}){% endif %}. Below the threshold, so it isn't drawn.</p>
-    {% endif %}
-    <p class="meta">File: {{ filename }} &middot; {{ result.image_size[0] }}&times;{{ result.image_size[1] }} px &middot; prediction took {{ result.inference_ms }} ms on CPU</p>
-  </div>
-  <div class="grid">
-    <div class="card"><img class="result" src="{{ image_url }}" alt="Uploaded road photo with detected damage boxes"></div>
-    <div class="card">
-      <h2>Detections (confidence &ge; {{ "%.0f"|format(config.display_score_threshold * 100) }}%)</h2>
-      {% if result.shown %}
-      <table>
-        <tr><th>Damage type</th><th>Confidence</th></tr>
-        {% for d in result.shown %}
-        <tr><td>{{ d.label }}</td>
-            <td><span class="bar"><span style="width: {{ (d.score * 100)|round(1) }}%"></span></span>{{ "%.1f"|format(d.score * 100) }}%</td></tr>
-        {% endfor %}
-      </table>
+  {% set thr = "%.0f"|format(config.display_score_threshold * 100) %}
+  <section class="card reveal">
+    <div class="verdict">
+      {% if result.damage_found %}
+        <div class="badge found"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></div>
+        <div>
+          <h2 class="found">Damage detected: <span class="count" data-to="{{ result.shown|length }}">{{ result.shown|length }}</span> region{{ "s" if result.shown|length != 1 }}</h2>
+          <p class="meta">Highest confidence: {{ "%.1f"|format(result.shown[0].score * 100) }}% ({{ result.shown[0].label }})</p>
+        </div>
       {% else %}
-      <p class="meta">None.</p>
+        <div class="badge none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div>
+          <h2 class="none">No damage above {{ thr }}% confidence</h2>
+          <p class="meta">Strongest candidate: {{ "%.1f"|format(result.top_score * 100) }}%{% if result.detections %} ({{ result.detections[0].label }}){% endif %}. Below the threshold, so it isn't drawn.</p>
+        </div>
       {% endif %}
-      <p style="margin-top:16px"><a class="btn" href="/">Try another photo</a></p>
     </div>
+    <p class="meta" style="margin-top:10px">File: {{ filename }} &middot; {{ result.image_size[0] }}&times;{{ result.image_size[1] }} px &middot; prediction took {{ result.inference_ms }} ms on CPU</p>
+  </section>
+
+  <div class="grid">
+    <section class="card reveal">
+      <div class="stage" id="stage">
+        <img src="{{ image_url }}" alt="Uploaded road photo with detected damage boxes">
+        {% for d in result.shown %}
+          {% set x1, y1, x2, y2 = d.box %}
+          <div class="box" data-i="{{ loop.index0 }}" title="{{ d.label }} {{ '%.1f'|format(d.score * 100) }}%"
+               style="--c: var(--c{{ d.label_id }}); left: {{ x1 / result.image_size[0] * 100 }}%; top: {{ y1 / result.image_size[1] * 100 }}%;
+                      width: {{ (x2 - x1) / result.image_size[0] * 100 }}%; height: {{ (y2 - y1) / result.image_size[1] * 100 }}%;
+                      animation-delay: {{ 0.35 + loop.index0 * 0.12 }}s">
+            <b>{{ d.label.split(" - ")[0] }} {{ "%.2f"|format(d.score) }}</b>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card reveal">
+      <h2>Detections (confidence &ge; {{ thr }}%)</h2>
+      {% if result.shown %}
+      <ul class="det">
+        {% for d in result.shown %}
+        <li data-i="{{ loop.index0 }}" style="--c: var(--c{{ d.label_id }}); animation-delay: {{ 0.3 + loop.index0 * 0.08 }}s">
+          <span class="dot"></span>
+          <span class="lbl">{{ d.label }}</span>
+          <span class="pct">{{ "%.1f"|format(d.score * 100) }}%</span>
+          <span class="bar"><span data-w="{{ '%.1f'|format(d.score * 100) }}"></span></span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty">No region reached {{ thr }}% confidence.</div>
+      {% endif %}
+      <div class="footer-row"><a class="btn" href="/">Try another photo</a></div>
+    </section>
   </div>
 {% endblock %}

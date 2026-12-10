@@ -41,6 +41,14 @@ def test_valid_image_returns_prediction(client):
     assert all(0.0 <= d["score"] <= 1.0 for d in body["detections"])
 
 
+def test_result_page_renders(client):
+    path = next(PARITY_DIR.glob("*.jpg"))
+    r = post(client, "/predict", path.read_bytes(), path.name)
+    assert r.status_code == 200
+    assert b"Detections (confidence" in r.data and b"What this system is for" in r.data
+    assert b'class="box"' in r.data  # parity images all contain a box above the threshold
+
+
 def test_png_is_accepted(client):
     buf = io.BytesIO()
     Image.new("RGB", (320, 240), "grey").save(buf, format="PNG")

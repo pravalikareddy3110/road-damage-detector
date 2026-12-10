@@ -148,7 +148,7 @@ The <b>model/</b> folder holds only data files. Swapping in a retrained model me
 
 <h2>3. The interface</h2>
 <div class="shots">
- <figure><img style="width:78%" src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input: the upload page, with the statement of what the system is for.</figcaption></figure>
+ <figure><img style="width:78%" src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input: drag-and-drop upload with a preview of the chosen photo. The same purpose statement sits below the form on every page.</figcaption></figure>
  <figure><img style="width:78%" src="{img(EV / 'screenshot_result.png', 1400)}"><figcaption>Result: boxes drawn on the photo, each damage type with its confidence, the prediction time, and the same purpose statement.</figcaption></figure>
 </div>
 <p>The result page shows the <b>prediction</b> (damage found or not, and how many regions), the <b>confidence</b> of each region as a percentage and a bar, and the image with coloured boxes.
