@@ -1,0 +1,61 @@
+# Road Damage Detector
+
+A Flask web app that finds road damage (longitudinal cracks, transverse cracks, alligator cracks and potholes) in a photo.
+It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Google Colab on the India part of
+[RDD2022](https://doi.org/10.6084/m9.figshare.21431547), and it runs on a normal laptop CPU.
+
+> **What it is for:** a student prototype that helps a person decide which road photos to look at first.
+> It is not a safety or maintenance decision tool. It was trained only on Indian roads, misses many defects
+> (validation mAP@50 ≈ 0.26) and transfers poorly to other countries.
+
+## Repository layout
+
+```
+app.py               Flask routes: GET / (upload form), POST /predict (result page), POST /api/predict (JSON)
+inference.py         Loads the model once; image checks, preprocessing, prediction, drawing boxes
+model/
+  model.pth          Exported weights (state_dict) of the best checkpoint
+  config.json        Architecture, class labels, thresholds, versions and validation metrics
+  parity_notebook.json + parity_images/   Notebook outputs for the parity check
+templates/           HTML pages (Jinja2)
+colab/               The Colab notebook that retrains the model and writes everything in model/
+scripts/             parity_check.py, time_inference.py, check_architecture.py
+tests/test_app.py    Automated tests, including invalid inputs
+unseen_inputs/       Road photos that are not from the dataset (see SOURCES.md)
+evidence/            Test outputs used in the Milestone 3 report
+```
+
+## How to run it (Windows, PowerShell)
+
+Needs Python 3.10–3.12 and Git (with Git LFS, because `model.pth` is stored with LFS).
+
+```powershell
+git lfs install
+git clone https://github.com/pravalikareddy3110/road-damage-detector.git
+cd road-damage-detector
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python app.py
+```
+
+Then open <http://127.0.0.1:5000> in a browser and upload a JPG or PNG road photo.
+
+On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
+
+## How to test it
+
+With the app running in one terminal, in a second terminal (environment activated):
+
+```powershell
+python scripts/parity_check.py       # notebook vs app probabilities, to 3 decimal places
+python scripts/time_inference.py     # CPU time for one prediction
+python -m pytest -v                  # valid and invalid inputs (wrong type, empty, corrupt, no file)
+```
+
+## Re-creating the model
+
+Open `colab/Milestone3_export.ipynb` in Google Colab with a T4 GPU runtime and run all cells.
+It downloads RDD2022, trains for 10 epochs (saving a checkpoint to Google Drive after every epoch),
+and writes `model.pth`, `config.json`, `parity_notebook.json` and `parity_images/` to `MyDrive/road_damage_m3/`.
+Copy those into `model/`.

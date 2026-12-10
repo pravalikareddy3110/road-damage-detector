@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Road Damage Detector</title>
+  <style>
+    :root { --ink:#1d2430; --muted:#5b6473; --line:#dde1e7; --bg:#f6f7f9; --accent:#1f6feb; --bad:#b42318; --ok:#067647; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; }
+    header h1 { margin:0; font-size:20px; }
+    header p { margin:2px 0 0; color:var(--muted); font-size:14px; }
+    main { max-width:980px; margin:24px auto; padding:0 24px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px 24px; margin-bottom:18px; }
+    .purpose { border-left:4px solid var(--accent); }
+    .purpose h2, .card h2 { margin:0 0 8px; font-size:16px; }
+    .purpose p { margin:4px 0; font-size:14px; color:var(--muted); }
+    .error { border-left:4px solid var(--bad); color:var(--bad); font-weight:600; }
+    button, .btn { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:9px 18px; font-size:15px; cursor:pointer; text-decoration:none; display:inline-block; }
+    input[type=file] { font-size:15px; margin-right:12px; }
+    table { border-collapse:collapse; width:100%; font-size:14px; }
+    th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; }
+    .verdict { font-size:22px; font-weight:700; margin:0; }
+    .verdict.found { color:var(--bad); } .verdict.none { color:var(--ok); }
+    .meta { color:var(--muted); font-size:13px; }
+    .bar { background:#e9ecf1; border-radius:4px; height:10px; width:140px; display:inline-block; vertical-align:middle; margin-right:8px; }
+    .bar span { display:block; height:100%; border-radius:4px; background:var(--accent); }
+    img.result { max-width:100%; border-radius:6px; border:1px solid var(--line); }
+    .grid { display:grid; grid-template-columns: 1.3fr 1fr; gap:18px; }
+    @media (max-width:800px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Road Damage Detector</h1>
+    <p>Faster R-CNN (MobileNetV3-FPN) trained on RDD2022 India &middot; runs locally on CPU</p>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+    <div class="card purpose">
+      <h2>What this system is for</h2>
+      <p>A student prototype that marks likely cracks and potholes in a road photo, to help a person decide which images to look at first.
+         It is <strong>not</strong> a safety or maintenance decision tool.</p>
+      <p>It was trained only on Indian road images. On that validation data it finds damage with mAP@50 of {{ "%.2f"|format(config.val_map50) }},
+         so it misses many defects and raises false alarms. It almost never detects transverse cracks (D10), and it does much worse on roads from other
+         countries (mAP@50 {{ "%.3f"|format(config.czech_map50) }} on Czech roads).</p>
+    </div>
+  </main>
+</body>
+</html>

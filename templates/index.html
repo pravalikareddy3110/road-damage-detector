@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if error %}
+  <div class="card error">{{ error }}</div>
+  {% endif %}
+  <div class="card">
+    <h2>Upload a road photo</h2>
+    <p class="meta">JPG or PNG, up to 10 MB. A photo taken from a car or while walking along the road works best.</p>
+    <form action="/predict" method="post" enctype="multipart/form-data">
+      <input type="file" name="image" accept=".jpg,.jpeg,.png">
+      <button type="submit">Detect damage</button>
+    </form>
+  </div>
+{% endblock %}

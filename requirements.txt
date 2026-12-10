@@ -1,0 +1,6 @@
+torch==2.14.1
+torchvision
+flask>=3.0
+pillow>=10.0
+requests>=2.31
+pytest>=8.0
