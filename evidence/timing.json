@@ -1,0 +1,17 @@
+{
+  "cpu": "AMD Ryzen 5 3450U with Radeon Vega Mobile Gfx",
+  "torch_threads": 4,
+  "torch_version": "2.14.1+cpu",
+  "image": "India_006640.jpg",
+  "image_size": [
+    720,
+    720
+  ],
+  "model_load_seconds": 0.79,
+  "runs": 10,
+  "forward_ms_mean": 1627.4,
+  "forward_ms_std": 174.0,
+  "end_to_end_ms_mean": 1638.5,
+  "end_to_end_ms_min": 1528.3,
+  "end_to_end_ms_max": 2081.0
+}

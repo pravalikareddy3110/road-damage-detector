@@ -6,7 +6,7 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
 
 > **What it is for:** a student prototype that helps a person decide which road photos to look at first.
 > It is not a safety or maintenance decision tool. It was trained only on Indian roads, misses many defects
-> (validation mAP@50 ≈ 0.26) and transfers poorly to other countries.
+> (validation mAP@50 0.27 on Indian roads, 0.02 on Czech roads) and transfers poorly to other countries.
 
 ## Repository layout
 
@@ -23,6 +23,7 @@ scripts/             parity_check.py, time_inference.py, check_architecture.py
 tests/test_app.py    Automated tests, including invalid inputs
 unseen_inputs/       Road photos that are not from the dataset (see SOURCES.md)
 evidence/            Test outputs used in the Milestone 3 report
+report/              Milestone3_report.pdf and the script that builds it
 ```
 
 ## How to run it (Windows, PowerShell)

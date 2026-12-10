@@ -1,0 +1,38 @@
+[
+  {
+    "case": "Wrong file type (.txt)",
+    "status": 400,
+    "message": "'.txt' files are not supported. Please upload a JPG or PNG image.",
+    "server_still_up": true
+  },
+  {
+    "case": "Wrong file type (.pdf)",
+    "status": 400,
+    "message": "'.pdf' files are not supported. Please upload a JPG or PNG image.",
+    "server_still_up": true
+  },
+  {
+    "case": "Empty file",
+    "status": 400,
+    "message": "The uploaded file is empty.",
+    "server_still_up": true
+  },
+  {
+    "case": "Corrupt file renamed to .jpg",
+    "status": 400,
+    "message": "The file is not a readable JPG or PNG image.",
+    "server_still_up": true
+  },
+  {
+    "case": "No file selected",
+    "status": 400,
+    "message": "No file was selected. Please choose a JPG or PNG road photo.",
+    "server_still_up": true
+  },
+  {
+    "case": "Over 10 MB upload",
+    "status": 413,
+    "message": "The file is larger than 10 MB. Please upload a smaller image.",
+    "server_still_up": true
+  }
+]

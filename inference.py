@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 import torch
-from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 from torchvision.models import mobilenet_v3_large
 from torchvision.models.detection import FasterRCNN
 from torchvision.models.detection.anchor_utils import AnchorGenerator
@@ -113,12 +113,14 @@ class RoadDamageDetector:
         canvas = image.copy()
         draw = ImageDraw.Draw(canvas)
         width = max(2, image.width // 250)
+        font = ImageFont.load_default(size=max(12, image.width // 45))
         for d in detections:
             colour = BOX_COLOURS.get(d["label_id"], "red")
             x1, y1, x2, y2 = d["box"]
             draw.rectangle([x1, y1, x2, y2], outline=colour, width=width)
             text = f'{d["label"].split(" - ")[0]} {d["score"]:.2f}'
-            tx, ty = x1 + 2, max(0, y1 - 14)
-            draw.rectangle(draw.textbbox((tx, ty), text), fill=colour)
-            draw.text((tx, ty), text, fill="white")
+            left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+            tx, ty = x1, max(0, y1 - (bottom - top) - 6)
+            draw.rectangle([tx, ty, tx + right + 6, ty + bottom + 4], fill=colour)
+            draw.text((tx + 3, ty + 1), text, fill="white", font=font)
         return canvas
