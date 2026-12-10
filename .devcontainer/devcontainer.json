@@ -1,0 +1,19 @@
+{
+  "name": "Road Damage Detector",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/git-lfs:1": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "containerEnv": { "HOST": "0.0.0.0" },
+  "postCreateCommand": "git lfs install && git lfs pull && pip install --no-cache-dir -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+  "postAttachCommand": "python app.py",
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": { "label": "Road Damage Detector", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

@@ -8,6 +8,18 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
 > It is not a safety or maintenance decision tool. It was trained only on Indian roads, misses many defects
 > (validation mAP@50 0.27 on Indian roads, 0.02 on Czech roads) and transfers poorly to other countries.
 
+## Run it in GitHub Codespaces (nothing to install)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/pravalikareddy3110/road-damage-detector?quickstart=1)
+
+1. Click the button above (or **Code → Codespaces → Create codespace on main**).
+2. Wait for the setup to finish. The first start takes about 3–5 minutes, because it installs PyTorch and downloads the model.
+3. The app starts by itself in the terminal. When port 5000 pops up, click **Open in Browser**,
+   or open the **Ports** tab and click the globe icon next to port 5000.
+4. Upload a JPG or PNG road photo. Sample photos are in `unseen_inputs/`; download one from the file explorer first.
+
+If the app isn't running, type `python app.py` in the terminal. To run the tests, open a second terminal and run `python -m pytest -v`.
+
 ## Repository layout
 
 ```
@@ -22,6 +34,7 @@ colab/               The Colab notebook that retrains the model and writes every
 scripts/             parity_check.py, time_inference.py, check_architecture.py
 tests/test_app.py    Automated tests, including invalid inputs
 unseen_inputs/       Road photos that are not from the dataset (see SOURCES.md)
+.devcontainer/       GitHub Codespaces setup (Python 3.12, Git LFS, CPU PyTorch, starts the app)
 evidence/            Test outputs used in the Milestone 3 report
 report/              Milestone3_report.pdf and the script that builds it
 ```

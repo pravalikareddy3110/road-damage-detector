@@ -10,6 +10,7 @@ The model is loaded once, at start-up, by inference.RoadDamageDetector.
 
 import base64
 import io
+import os
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
@@ -96,4 +97,5 @@ def too_large(_):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    # HOST=0.0.0.0 is set in Codespaces (.devcontainer) so the forwarded port can reach the app.
+    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=5000, debug=False)
