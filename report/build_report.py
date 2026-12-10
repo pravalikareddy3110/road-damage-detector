@@ -177,6 +177,7 @@ For a detector the “probabilities” are the per-box class scores. The table s
 <p>PyTorch {esc(timing['torch_version'])}, measured with <code>scripts/time_inference.py</code>. Under two seconds per photo is fine for a tool where someone uploads one photo at a time, but far too slow for live dash-cam video. The model upsamples every image to 800 px on its shorter side, which dominates the cost. Larger photos take longer: the model resizes the 1024×685 photo in the result screenshot to about 1196×800, half as many pixels again as the 800×800 timing image, and in the app the four unseen photos took 2.2–3.6 s each (the laptop's speed also varies between runs).</p></div>
 
 <div class="keep"><h2>5. How to run it</h2>
+<h3>5.1 On a laptop (Windows, PowerShell)</h3>
 <pre>git lfs install
 git clone {REPO_URL}.git
 cd road-damage-detector
@@ -190,6 +191,16 @@ python app.py                                  # then open http://127.0.0.1:5000
 python scripts/parity_check.py
 python scripts/time_inference.py
 python -m pytest -v</pre></div>
+<div class="keep"><h3>5.2 In GitHub Codespaces (nothing to install)</h3>
+<p>The repository includes a dev container (<code>.devcontainer/devcontainer.json</code>). It uses a Python 3.12 image with Git LFS, pulls <code>model.pth</code>,
+installs the CPU-only requirements, and starts the app, which listens on 0.0.0.0 so the forwarded port can reach it.</p>
+<ol style="margin:3px 0; padding-left:18px">
+<li>On the GitHub page, click <b>Open in GitHub Codespaces</b> in the README (or <b>Code → Codespaces → Create codespace on main</b>).</li>
+<li>Wait for the first setup (about 3–5 minutes: PyTorch install and model download). If asked, click <b>Trust Folder &amp; Continue</b>.</li>
+<li>The app starts by itself in the terminal (<code>python app.py</code>). When port 5000 appears, click <b>Open in Browser</b>, or use the globe icon in the <b>Ports</b> tab.</li>
+<li>Upload a JPG or PNG road photo. Run the tests in a second terminal with <code>python -m pytest -v</code>.</li>
+</ol>
+<p>Checked in a 2-core codespace: the Northern Ireland photo gave the same three detections as on the laptop (alligator crack 73.3 %, potholes 53.6 % and 50.2 %) in 1.4 s.</p></div>
 </body></html>"""
 
 comment_file = EV / "unseen_comment.txt"
