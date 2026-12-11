@@ -34,5 +34,11 @@
     "status": 413,
     "message": "The file is larger than 10 MB. Please upload a smaller image.",
     "server_still_up": true
+  },
+  {
+    "case": "Valid image, threshold 150%",
+    "status": 400,
+    "message": "The confidence threshold must be a number from 5 to 95 (percent).",
+    "server_still_up": true
   }
 ]

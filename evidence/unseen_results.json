@@ -8,7 +8,7 @@
       "D40 - Pothole",
       0.393
     ],
-    "inference_ms": 1348.7
+    "inference_ms": 1591.2
   },
   {
     "file": "unseen2_montreal_pothole.jpg",
@@ -16,7 +16,7 @@
     "n_shown": 0,
     "shown": [],
     "top": null,
-    "inference_ms": 1057.6
+    "inference_ms": 1214.2
   },
   {
     "file": "unseen3_croatia_cracked_road.jpg",
@@ -24,7 +24,7 @@
     "n_shown": 0,
     "shown": [],
     "top": null,
-    "inference_ms": 1126.8
+    "inference_ms": 3254.1
   },
   {
     "file": "unseen4_northern_ireland_damaged_road.jpg",
@@ -40,6 +40,6 @@
       "D20 - Alligator Crack",
       0.933
     ],
-    "inference_ms": 1956.5
+    "inference_ms": 2439.1
   }
 ]

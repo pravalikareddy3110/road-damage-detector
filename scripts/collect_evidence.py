@@ -51,11 +51,12 @@ cases = [
     ("Corrupt file renamed to .jpg", "fake.jpg", b"\xff\xd8 not really a jpeg"),
     ("No file selected", "", b""),
     ("Over 10 MB upload", "huge.jpg", b"\xff" * (11 * 1024 * 1024)),
+    ("Valid image, threshold 150%", "road.png", png.getvalue(), {"threshold": "150"}),
 ]
 invalid = []
-for name, filename, data in cases:
+for name, filename, data, *form in cases:
     files = {"image": (filename, io.BytesIO(data), "application/octet-stream")}
-    r = requests.post(f"{URL}/api/predict", files=files, timeout=60)
+    r = requests.post(f"{URL}/api/predict", files=files, data=form[0] if form else None, timeout=60)
     invalid.append({"case": name, "status": r.status_code, "message": r.json().get("error"),
                     "server_still_up": requests.get(URL, timeout=10).status_code == 200})
     print(invalid[-1])

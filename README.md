@@ -17,6 +17,7 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
 3. The app starts by itself in the terminal. When port 5000 pops up, click **Open in Browser**,
    or open the **Ports** tab and click the globe icon next to port 5000.
 4. Upload a JPG or PNG road photo. Sample photos are in `unseen_inputs/`; download one from the file explorer first.
+   Use the **confidence threshold** slider (default 50%) to show more or fewer boxes; on the result page it updates live.
 
 If the app isn't running, type `python app.py` in the terminal. To run the tests, open a second terminal and run `python -m pytest -v`.
 
@@ -67,7 +68,7 @@ With the app running in one terminal, in a second terminal (environment activate
 ```powershell
 python scripts/parity_check.py       # notebook vs app probabilities, to 3 decimal places
 python scripts/time_inference.py     # CPU time for one prediction
-python -m pytest -v                  # valid and invalid inputs (wrong type, empty, corrupt, no file)
+python -m pytest -v                  # valid and invalid inputs, and the confidence threshold
 ```
 
 ## Re-creating the model

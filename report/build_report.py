@@ -120,7 +120,7 @@ pre {{ background: #f5f7fa; border: 1px solid #dde1e7; padding: 6px 8px; font-si
 code {{ font-family: Consolas, monospace; font-size: 8.6pt; }}
 .shots {{ display: grid; grid-template-columns: 1fr; gap: 6px; justify-items: center; }} .shots img {{ border: 1px solid #cfd5de; }} .shots figure {{ text-align: center; }}
 .unseen {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }}
-figure {{ margin: 0; }} figure img {{ width: 100%; height: 140px; object-fit: cover; border: 1px solid #cfd5de; }} .shots figure img {{ height: auto; }} figcaption {{ font-size: 8pt; color: #333; }}
+figure {{ margin: 0; }} figure img {{ width: 100%; height: 140px; object-fit: cover; border: 1px solid #cfd5de; }} .shots {{ display: flex; gap: 10px; align-items: flex-start; }} .shots figure {{ flex: 1; }} .shots figure img {{ height: auto; }} figcaption {{ font-size: 8pt; color: #333; }}
 .cap {{ font-size: 8.5pt; color: #555; margin-top: 2px; }}
 .pb {{ break-before: page; }} .keep {{ break-inside: avoid; }}
 </style></head><body>
@@ -152,11 +152,12 @@ The <b>model/</b> folder holds only data files. Swapping in a retrained model me
 
 <h2>3. The interface</h2>
 <div class="shots">
- <figure><img style="width:78%" src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input: drag-and-drop upload with a preview of the chosen photo. The same purpose statement sits below the form on every page.</figcaption></figure>
- <figure><img style="width:78%" src="{img(EV / 'screenshot_result.png', 1400)}"><figcaption>Result: boxes drawn on the photo, each damage type with its confidence, the prediction time, and the same purpose statement.</figcaption></figure>
+ <figure><img src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input: drag-and-drop upload with a preview, a key to the four damage types and the confidence-threshold slider. The same purpose statement sits below the form on every page.</figcaption></figure>
+ <figure><img src="{img(EV / 'screenshot_result.png', 1200)}"><figcaption>Result: the verdict, the live threshold slider with per-class counts, boxes on the photo (dashed when under 50%), each region's confidence, and the prediction time.</figcaption></figure>
 </div>
 <p>The result page shows the <b>prediction</b> (damage found or not, and how many regions), the <b>confidence</b> of each region as a percentage and a bar, and the image with coloured boxes.
-Only detections at or above {cfg['display_score_threshold']:.0%} are drawn. If none pass, the page says so and still reports the strongest candidate, so the user can see how close it came.
+A <b>confidence-threshold slider</b> (5–95%, default {cfg['display_score_threshold']:.0%}) decides which detections are drawn. It can be set before uploading, and on the result page moving it re-filters the boxes, the list, the verdict and the per-class counts at once, without running the model again (every candidate is already in the page with its score). The server also checks the value, so a bad one gives a message, not a crash.
+If no detection passes, the page says so and still reports the strongest candidate, so the user can see how close it came.
 Every page ends with an <b>honest statement</b>: this is a prototype to help a person prioritise which photos to look at, not a safety or maintenance tool. It was trained only on Indian roads, has validation mAP@50 of {cfg['val_map50']:.2f}, misses transverse cracks, and does much worse on other countries' roads.</p>
 
 <h2>4. Testing evidence</h2>
