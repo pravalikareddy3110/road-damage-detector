@@ -3,11 +3,12 @@
 Routes
   GET  /             upload form
   POST /predict      HTML result page
-  POST /api/predict  same prediction as JSON (used by the parity and timing scripts)
+  POST /api/predict  same prediction as JSON (used by the parity and evidence scripts)
 
 Both POST routes take the photo as the form field "image" and an optional
 "threshold": the confidence, in percent (5-95), a box needs to be shown. It
 defaults to 50. On the result page a slider then changes it live in the browser.
+The JSON reports the threshold used as a fraction (e.g. 0.3).
 
 The model is loaded once, at start-up, by inference.RoadDamageDetector.
 """
@@ -24,7 +25,6 @@ from inference import InvalidImageError, RoadDamageDetector
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
 MAX_UPLOAD_MB = 10
 THRESHOLD_MIN, THRESHOLD_MAX = 5, 95  # percent; the model returns nothing below 5%
-MAX_CANDIDATES = 30  # most boxes the result page draws (the slider can reveal down to 5%)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
@@ -109,12 +109,13 @@ def predict():
     except (UploadError, InvalidImageError) as exc:
         return render_template("index.html", error=str(exc), **page_args(remembered_threshold())), 400
     # Boxes are drawn in the page as HTML overlays (animated, hoverable, filtered live by the
-    # slider), so send the clean photo plus every candidate the model returned.
+    # slider), so send the clean photo plus every candidate the model returned (up to 100, all
+    # >= 5%). Sending all of them keeps the live count equal to the server's count at any setting.
     return render_template(
         "result.html",
         filename=filename,
         result=result,
-        candidates=result["detections"][:MAX_CANDIDATES],
+        candidates=result["detections"],
         image_url=to_data_url(image),
         **page_args(threshold),
     )

@@ -84,9 +84,9 @@ DIAGRAM = """
   <text x="80" y="52">Browser</text><text x="285" y="52">Flask routes</text><text x="500" y="52">Inference module</text><text x="692" y="52">Model files</text>
  </g>
  <g text-anchor="middle" fill="#555" font-size="11">
-  <text x="80" y="72">templates/*.html</text><text x="80" y="92">upload form (GET /)</text><text x="80" y="108">result page with</text><text x="80" y="122">boxes + confidences</text>
-  <text x="285" y="72">app.py</text><text x="285" y="92">GET / · POST /predict</text><text x="285" y="108">POST /api/predict (JSON)</text><text x="285" y="122">checks type, size, empty</text><text x="285" y="136">returns 400 + message</text>
-  <text x="500" y="72">inference.py</text><text x="500" y="92">load_image: decode, EXIF, RGB</text><text x="500" y="108">predict: to_tensor → model</text><text x="500" y="122">draw: boxes on the image</text><text x="500" y="136">model loaded once at start</text>
+  <text x="80" y="72">templates/*.html</text><text x="80" y="92">upload form (GET /)</text><text x="80" y="108">result page: boxes +</text><text x="80" y="122">confidences, live</text><text x="80" y="136">threshold slider</text>
+  <text x="285" y="72">app.py</text><text x="285" y="92">GET / · POST /predict</text><text x="285" y="108">POST /api/predict (JSON)</text><text x="285" y="122">checks file + threshold</text><text x="285" y="136">returns 400 + message</text>
+  <text x="500" y="72">inference.py</text><text x="500" y="92">load_image: decode, EXIF, RGB</text><text x="500" y="108">predict: to_tensor → model</text><text x="500" y="122">all boxes with scores ≥ 5%</text><text x="500" y="136">model loaded once at start</text>
   <text x="692" y="72">model/</text><text x="692" y="92">model.pth (weights)</text><text x="692" y="108">config.json (labels,</text><text x="692" y="122">thresholds, versions)</text>
  </g>
  <g stroke="#444" stroke-width="1.5" marker-end="url(#a)"><line x1="157" y1="90" x2="197" y2="90"/><line x1="372" y1="90" x2="412" y2="90"/><line x1="587" y1="90" x2="627" y2="90"/></g>
@@ -118,7 +118,7 @@ th, td {{ border: 1px solid #cfd5de; padding: 3px 6px; text-align: left; vertica
 th {{ background: #eef2f7; }} td.ok {{ color: #067647; font-weight: 700; }} td.bad {{ color: #b42318; font-weight: 700; }}
 pre {{ background: #f5f7fa; border: 1px solid #dde1e7; padding: 6px 8px; font-size: 7.8pt; white-space: pre-wrap; margin: 4px 0; }}
 code {{ font-family: Consolas, monospace; font-size: 8.6pt; }}
-.shots {{ display: grid; grid-template-columns: 1fr; gap: 6px; justify-items: center; }} .shots img {{ border: 1px solid #cfd5de; }} .shots figure {{ text-align: center; }}
+.shots img {{ border: 1px solid #cfd5de; }} .shots figure {{ text-align: center; }}
 .unseen {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }}
 figure {{ margin: 0; }} figure img {{ width: 100%; height: 140px; object-fit: cover; border: 1px solid #cfd5de; }} .shots {{ display: flex; gap: 10px; align-items: flex-start; }} .shots figure {{ flex: 1; }} .shots figure img {{ height: auto; }} figcaption {{ font-size: 8pt; color: #333; }}
 .cap {{ font-size: 8.5pt; color: #555; margin-top: 2px; }}
@@ -145,7 +145,7 @@ The India test split is <b>not</b> used here. It is kept for the final report.</
 
 <h2>2. The design</h2>
 {DIAGRAM}
-<p>The routes in <b>app.py</b> deal only with HTTP: they read the upload, reject bad files with a message and HTTP 400 (or 413 if the file is too large), and render a template.
+<p>The routes in <b>app.py</b> deal only with HTTP: they read the upload and the threshold, reject bad input with a message and HTTP 400 (or 413 if the file is too large), and render a template.
 All PyTorch code lives in <b>inference.py</b>. <code>RoadDamageDetector</code> is created once when the server starts, so the 75 MB model is not reloaded on every request.
 Its <code>load_image</code> decodes and verifies the file, applies EXIF rotation (phone photos) and converts to RGB. <code>predict</code> applies the same <code>to_tensor</code> as in training and returns every detection with its class and score.
 The <b>model/</b> folder holds only data files. Swapping in a retrained model means replacing two files, with no code change. The <code>/api/predict</code> route returns the same prediction as JSON and is used by the test scripts.</p>
@@ -172,7 +172,7 @@ For a detector the “probabilities” are the per-box class scores. The table s
 
 <div class="keep"><h3>4.3 Invalid inputs handled with a message, not a crash</h3>
 <table><tr><th>Input</th><th>HTTP status</th><th>Message shown to the user</th><th>Server still up</th></tr>{invalid_rows}</table>
-<p>The same cases are automated in <code>tests/test_app.py</code> (pytest: <i>{esc(tests)}</i>). The HTML page shows the same message in a red box above the upload form.</p></div>
+<p>The wrong-type, empty, corrupt, no-file and bad-threshold cases are also automated in <code>tests/test_app.py</code>, along with valid JPG/PNG uploads and the slider (pytest: <i>{esc(tests)}</i>). The HTML page shows the same message in a red box above the upload form.</p></div>
 
 <div class="keep"><h3>4.4 Time for one prediction on my laptop's CPU</h3>
 <table><tr><th>CPU</th><th>Threads</th><th>Image</th><th>Model forward pass</th><th>End-to-end (decode + predict)</th><th>Model load (once)</th></tr>

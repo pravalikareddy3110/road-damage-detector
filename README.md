@@ -31,9 +31,10 @@ model/
   config.json        Architecture, class labels, thresholds, versions and validation metrics
   parity_notebook.json + parity_images/   Notebook outputs for the parity check
 templates/           HTML pages (Jinja2)
+static/              style.css and app.js (drag-and-drop, live confidence slider, animations)
 colab/               The Colab notebook that retrains the model and writes everything in model/
-scripts/             parity_check.py, time_inference.py, check_architecture.py
-tests/test_app.py    Automated tests, including invalid inputs
+scripts/             parity_check.py, collect_evidence.py, time_inference.py, check_architecture.py
+tests/test_app.py    Automated tests, including invalid inputs and the confidence threshold
 unseen_inputs/       Road photos that are not from the dataset (see SOURCES.md)
 .devcontainer/       GitHub Codespaces setup (Python 3.12, Git LFS, CPU PyTorch, starts the app)
 evidence/            Test outputs used in the Milestone 3 report

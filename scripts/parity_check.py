@@ -1,6 +1,7 @@
 """Parity check: the app's inference module must reproduce the notebook's outputs.
 
-Reads model/parity_notebook.json (written by Colab cell 9), sends each of the
+Reads model/parity_notebook.json (written by the export cell of
+colab/Milestone2_revised.ipynb), sends each of the
 three images through the running Flask app's /api/predict endpoint, and
 compares the top-5 detection scores and labels to 3 decimal places.
 

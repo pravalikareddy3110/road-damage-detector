@@ -1,5 +1,5 @@
 torch==2.14.1
-torchvision
+torchvision==0.29.*
 flask>=3.0
 pillow>=10.0
 requests>=2.31
