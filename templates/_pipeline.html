@@ -1,0 +1,97 @@
+{#- The walkthrough of what the model does to one photo: a sticky 3D stack of the real layers
+    (photo, network input, feature map, proposals, scored candidates, final boxes) and one card
+    per stage. Used on the landing page (a sample photo) and the result page (the user's photo).
+    p: photo, input, heat, obj (image URLs), channels (URLs), size [w, h], resized, padded,
+       feature_maps, n_proposals, proposals, candidates, threshold (percent), stage_ms, live (bool) -#}
+{% macro story(p, names) %}
+{% set W, H = p.size %}
+{% set n_final = p.candidates|selectattr("score", "ge", p.threshold / 100)|list|length %}
+{% set ms = p.stage_ms %}
+<div class="story" data-story>
+  <div class="story-viz">
+    <div class="stack" data-stack data-step="1" style="--ar: {{ W }} / {{ H }}">
+      <div class="stack-layers" data-layers>
+        <div class="layer" data-layer="1" style="--i: 0"><img src="{{ p.photo }}" alt="" loading="lazy"><span class="tag">1 · Photo {{ W }}&times;{{ H }}</span></div>
+        <div class="layer contain" data-layer="2" style="--i: 1"><img src="{{ p.input }}" alt="" loading="lazy"><span class="tag">2 · Network input {{ p.padded[0] }}&times;{{ p.padded[1] }}</span></div>
+        <div class="layer" data-layer="3" style="--i: 2"><img src="{{ p.photo }}" alt="" loading="lazy" class="under"><img src="{{ p.heat }}" alt="" loading="lazy" class="blend"><span class="tag">3 · Feature strength</span></div>
+        <div class="layer" data-layer="4" style="--i: 3">
+          <img src="{{ p.photo }}" alt="" loading="lazy" class="under">
+          <img src="{{ p.obj }}" alt="" loading="lazy" class="blend">
+          <svg viewBox="0 0 {{ W }} {{ H }}" preserveAspectRatio="none" class="props">
+            {% for b in p.proposals %}<rect x="{{ b[0] }}" y="{{ b[1] }}" width="{{ (b[2] - b[0])|round(1) }}" height="{{ (b[3] - b[1])|round(1) }}" style="--d: {{ loop.index0 }}"/>{% endfor %}
+          </svg>
+          <span class="tag">4 · {{ "{:,}".format(p.n_proposals) }} proposals</span>
+        </div>
+        <div class="layer" data-layer="5" style="--i: 4">
+          <img src="{{ p.photo }}" alt="" loading="lazy" class="dim">
+          <svg viewBox="0 0 {{ W }} {{ H }}" preserveAspectRatio="none" class="cands">
+            {% for d in p.candidates|reverse %}{% set x1, y1, x2, y2 = d.box %}<rect x="{{ x1 }}" y="{{ y1 }}" width="{{ (x2 - x1)|round(1) }}" height="{{ (y2 - y1)|round(1) }}" style="--c: var(--c{{ d.label_id }}); opacity: {{ (0.25 + d.score * 0.75)|round(2) }}"/>{% endfor %}
+          </svg>
+          <span class="tag">5 · {{ p.candidates|length }} scored candidates</span>
+        </div>
+        <div class="layer" data-layer="6" style="--i: 5">
+          <img src="{{ p.photo }}" alt="" loading="lazy">
+          <svg viewBox="0 0 {{ W }} {{ H }}" preserveAspectRatio="none" class="finals">
+            {% for d in p.candidates|reverse %}{% set x1, y1, x2, y2 = d.box %}
+            <rect class="fb{{ ' off' if d.score * 100 < p.threshold }}" x="{{ x1 }}" y="{{ y1 }}" width="{{ (x2 - x1)|round(1) }}" height="{{ (y2 - y1)|round(1) }}"
+                  {% if p.live %}data-score="{{ '%.4f'|format(d.score * 100) }}" data-class="{{ d.label_id }}"{% endif %} style="--c: var(--c{{ d.label_id }})"/>{% endfor %}
+          </svg>
+          <span class="tag">6 · <span{% if p.live %} data-visible{% endif %}>{{ n_final }}</span> shown at <span{% if p.live %} data-thr{% endif %}>{{ p.threshold }}</span>%</span>
+        </div>
+      </div>
+    </div>
+    <div class="stack-ctrl">
+      <button type="button" class="chip-btn" data-explode aria-pressed="false" title="Spread all layers apart in 3D">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
+        Explode layers</button>
+      <span class="drag-hint">Drag to rotate</span>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li class="step" data-step="1">
+      <span class="step-n">01</span>
+      <h3>The photo comes in</h3>
+      <p>The server checks it is a real JPG or PNG under 10 MB, turns it upright if the phone saved the rotation in EXIF, and converts it to plain RGB.</p>
+      <dl class="facts"><div><dt>Size</dt><dd>{{ W }} &times; {{ H }} px</dd></div><div><dt>Channels</dt><dd>R, G, B</dd></div></dl>
+    </li>
+    <li class="step" data-step="2">
+      <span class="step-n">02</span>
+      <h3>Prepared for the network</h3>
+      <p>It is resized so the short side is about 800 px (the long side at most 1333), each colour is normalised with the ImageNet mean and spread, and the edges are padded to a multiple of 32. The layer shows exactly that tensor, stretched to visible colours.</p>
+      <dl class="facts"><div><dt>Resized</dt><dd>{{ p.resized[0] }} &times; {{ p.resized[1] }}</dd></div><div><dt>Padded</dt><dd>{{ p.padded[0] }} &times; {{ p.padded[1] }}</dd></div>{% if ms %}<div><dt>Time</dt><dd>{{ ms.prepare }} ms</dd></div>{% endif %}</dl>
+    </li>
+    <li class="step" data-step="3">
+      <span class="step-n">03</span>
+      <h3>Feature maps</h3>
+      <p>A MobileNetV3-Large backbone with a feature pyramid turns the pixels into {{ p.feature_maps|length }} maps of 256 channels each. The layer shows how strongly the features respond at each place. That is <em>not</em> a damage map: edges, trees and sky can respond strongly too.</p>
+      <dl class="facts">{% for k, v in p.feature_maps.items() %}<div><dt>Map {{ k }}</dt><dd>{{ v|join(" × ") }}</dd></div>{% endfor %}{% if ms %}<div><dt>Time</dt><dd>{{ ms.backbone }} ms</dd></div>{% endif %}</dl>
+      {% if p.channels %}
+      <div class="channels" aria-label="The 12 most varied feature channels">
+        {% for c in p.channels %}<img src="{{ c }}" alt="" loading="lazy" style="--d: {{ loop.index0 }}">{% endfor %}
+      </div>
+      <p class="tiny">12 of the 256 channels in map 0, the ones that vary most across this photo.</p>
+      {% endif %}
+    </li>
+    <li class="step" data-step="4">
+      <span class="step-n">04</span>
+      <h3>Region proposals</h3>
+      <p>The region proposal network tries 15 box shapes at every place and scores how likely each holds an object. After removing overlaps it keeps {{ "{:,}".format(p.n_proposals) }} regions. The glow is that objectness score; the outlines are the strongest {{ p.proposals|length }}.</p>
+      <dl class="facts"><div><dt>Proposals kept</dt><dd>{{ "{:,}".format(p.n_proposals) }}</dd></div>{% if ms %}<div><dt>Time</dt><dd>{{ ms.proposals }} ms</dd></div>{% endif %}</dl>
+    </li>
+    <li class="step" data-step="5">
+      <span class="step-n">05</span>
+      <h3>Classified and scored</h3>
+      <p>The detection head looks inside every proposal, gives a probability for each damage type (or background), tightens the box, and removes duplicates that overlap by more than half. Boxes with at least 5% confidence are kept; brighter outlines mean higher scores.</p>
+      <dl class="facts"><div><dt>Candidates</dt><dd>{{ p.candidates|length }}</dd></div>{% if ms %}<div><dt>Time</dt><dd>{{ ms.classify }} ms</dd></div>{% endif %}</dl>
+      <ul class="mini-legend">{% for id in [1, 2, 3, 4] %}<li style="--c: var(--c{{ id }})"><i></i>{{ names[id|string] }}</li>{% endfor %}</ul>
+    </li>
+    <li class="step" data-step="6">
+      <span class="step-n">06</span>
+      <h3>Your threshold decides</h3>
+      <p>Only candidates at or above the confidence threshold are reported. {% if p.live %}Move the slider in the results below and this layer, the 3D view and the list all update together.{% else %}You choose the threshold before uploading, and can change it live on the result page.{% endif %}</p>
+      <dl class="facts"><div><dt>Threshold</dt><dd><span{% if p.live %} data-thr{% endif %}>{{ p.threshold }}</span>%</dd></div><div><dt>Shown</dt><dd><span{% if p.live %} data-visible{% endif %}>{{ n_final }}</span></dd></div></dl>
+    </li>
+  </ol>
+</div>
+{% endmacro %}

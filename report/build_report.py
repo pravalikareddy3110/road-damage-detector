@@ -84,9 +84,9 @@ DIAGRAM = """
   <text x="80" y="52">Browser</text><text x="285" y="52">Flask routes</text><text x="500" y="52">Inference module</text><text x="692" y="52">Model files</text>
  </g>
  <g text-anchor="middle" fill="#555" font-size="11">
-  <text x="80" y="72">templates/*.html</text><text x="80" y="92">upload form (GET /)</text><text x="80" y="108">result page: boxes +</text><text x="80" y="122">confidences, live</text><text x="80" y="136">threshold slider</text>
-  <text x="285" y="72">app.py</text><text x="285" y="92">GET / · POST /predict</text><text x="285" y="108">POST /api/predict (JSON)</text><text x="285" y="122">checks file + threshold</text><text x="285" y="136">returns 400 + message</text>
-  <text x="500" y="72">inference.py</text><text x="500" y="92">load_image: decode, EXIF, RGB</text><text x="500" y="108">predict: to_tensor → model</text><text x="500" y="122">all boxes with scores ≥ 5%</text><text x="500" y="136">model loaded once at start</text>
+  <text x="80" y="72">templates/*.html</text><text x="80" y="92">landing + upload (GET /)</text><text x="80" y="108">result: boxes, scores,</text><text x="80" y="122">6 stage layers, 3D view,</text><text x="80" y="136">live threshold slider</text>
+  <text x="285" y="72">app.py</text><text x="285" y="92">GET / · POST /predict</text><text x="285" y="108">POST /api/predict (JSON)</text><text x="285" y="122">checks file + threshold</text><text x="285" y="136">400 + message · /samples</text>
+  <text x="500" y="72">inference.py</text><text x="500" y="92">load_image: decode, EXIF, RGB</text><text x="500" y="108">predict: to_tensor → model</text><text x="500" y="122">explain: same, stage by stage</text><text x="500" y="136">model loaded once at start</text>
   <text x="692" y="72">model/</text><text x="692" y="92">model.pth (weights)</text><text x="692" y="108">config.json (labels,</text><text x="692" y="122">thresholds, versions)</text>
  </g>
  <g stroke="#444" stroke-width="1.5" marker-end="url(#a)"><line x1="157" y1="90" x2="197" y2="90"/><line x1="372" y1="90" x2="412" y2="90"/><line x1="587" y1="90" x2="627" y2="90"/></g>
@@ -148,14 +148,20 @@ The India test split is <b>not</b> used here. It is kept for the final report.</
 <p>The routes in <b>app.py</b> deal only with HTTP: they read the upload and the threshold, reject bad input with a message and HTTP 400 (or 413 if the file is too large), and render a template.
 All PyTorch code lives in <b>inference.py</b>. <code>RoadDamageDetector</code> is created once when the server starts, so the 75 MB model is not reloaded on every request.
 Its <code>load_image</code> decodes and verifies the file, applies EXIF rotation (phone photos) and converts to RGB. <code>predict</code> applies the same <code>to_tensor</code> as in training and returns every detection with its class and score.
+<code>explain</code>, used by the result page, runs the same model one stage at a time (resize and normalise, backbone, region proposals, detection head, post-processing), exactly as torchvision's own forward pass does, and keeps what each stage produced. A test checks that it returns exactly the same detections as <code>predict</code>; on this laptop it takes {timing['web_page_explain_ms_mean'] / 1000:.2f} s per photo, against {timing['end_to_end_ms_mean'] / 1000:.2f} s for <code>predict</code>.
 The <b>model/</b> folder holds only data files. Swapping in a retrained model means replacing two files, with no code change. The <code>/api/predict</code> route returns the same prediction as JSON and is used by the test scripts.</p>
 
 <h2>3. The interface</h2>
 <div class="shots">
- <figure><img src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input (dark theme): drag-and-drop upload that checks the file type and size before sending, a preview with a Remove button, the confidence-threshold slider, and the purpose statement found on every page.</figcaption></figure>
- <figure><img src="{img(EV / 'screenshot_result.png', 1200)}"><figcaption>Result: the verdict, the live slider, damage-type filter buttons with counts, reset, a switch for every label, download of the annotated image, and boxes (dashed under 50%) linked to the list.</figcaption></figure>
+ <figure><img src="{img(EV / 'screenshot_home.png', 1000)}"><figcaption>Landing page: a road drawn in CSS 3D with moving lane markings and detections rising off the surface.</figcaption></figure>
+ <figure><img src="{img(EV / 'screenshot_upload.png', 1000)}"><figcaption>Upload: checks type and size before sending, threshold slider, and four credited sample photos that run with one click.</figcaption></figure>
 </div>
-<p>The result page shows the <b>prediction</b> (damage found or not, and how many regions), the <b>confidence</b> of each region as a percentage and a bar, and the image with coloured boxes.
+<div class="shots">
+ <figure><img src="{img(EV / 'screenshot_pipeline.png', 1000)}"><figcaption>Result, "What happened to your photo": the six real layers stacked in 3D; here step 4, the RPN objectness map with the top 150 of 1,000 proposals.</figcaption></figure>
+ <figure><img src="{img(EV / 'screenshot_3d.png', 1000)}"><figcaption>Result, 3D view: every detection shown stands up from the photo, taller when more confident; it orbits and follows the slider.</figcaption></figure>
+</div>
+<p>Both pages are long, dark and animated. The <b>landing page</b> explains the system with the model's real outputs for a sample photo (saved by <code>scripts/make_demo.py</code>), describes the four damage types with their validation AP, and holds the upload form.
+The <b>result page</b> opens with the <b>prediction</b> (damage found or not, how many regions, a gauge of the top confidence, and the time each stage took). It then walks through what happened to <i>this</i> photo: the photo, the normalised and padded tensor the network received, a map of how strongly the backbone's features respond (labelled as such: it is not a damage map), the RPN's objectness map with its proposals, the scored candidates, and the final boxes. The layers stack in CSS 3D and change as the user scrolls; they can be dragged or spread apart. A <b>3D view</b> follows, then the boxes on the photo and the list with each region's <b>confidence</b> as a percentage and a bar.
 A <b>confidence-threshold slider</b> (5–95%, default {cfg['display_score_threshold']:.0%}) decides which detections are drawn. It can be set before uploading, and on the result page moving it re-filters the boxes, the list, the verdict and the per-class counts at once, without running the model again (every candidate is already in the page with its score). The server also checks the value, so a bad one gives a message, not a crash.
 Buttons for each damage type hide or show that type; clicking a box or a row (or pressing Enter on a row) highlights it on both sides; <i>Reset</i> returns to the default; and <i>Download image</i> saves the photo with the boxes currently shown, at full resolution.
 The upload form checks type and size in the browser before sending (the server checks again), and <i>Detect damage</i> stays disabled until a valid photo is chosen.

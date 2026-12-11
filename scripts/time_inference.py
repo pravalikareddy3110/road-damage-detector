@@ -1,5 +1,8 @@
 """Time one prediction on this laptop's CPU (model forward pass only, and end-to-end).
 
+Also times explain(), the stage-by-stage run the web result page uses (same model, plus the
+pictures of each stage).
+
 Usage:  python scripts/time_inference.py [image_path] [runs]
 """
 
@@ -32,6 +35,12 @@ for _ in range(runs):
     total_ms.append((time.perf_counter() - t) * 1000)
     model_ms.append(result["inference_ms"])
 
+explain_ms = []
+for _ in range(runs):
+    t = time.perf_counter()
+    detector.explain(detector.load_image(data))
+    explain_ms.append((time.perf_counter() - t) * 1000)
+
 
 def cpu_name() -> str:
     if platform.system() == "Windows":
@@ -54,6 +63,8 @@ summary = {
     "end_to_end_ms_mean": round(statistics.mean(total_ms), 1),
     "end_to_end_ms_min": round(min(total_ms), 1),
     "end_to_end_ms_max": round(max(total_ms), 1),
+    "web_page_explain_ms_mean": round(statistics.mean(explain_ms), 1),
+    "web_page_explain_ms_std": round(statistics.stdev(explain_ms), 1),
 }
 print(json.dumps(summary, indent=2))
 (ROOT / "evidence").mkdir(exist_ok=True)

@@ -1,63 +1,242 @@
 {% extends "base.html" %}
+{% from "_pipeline.html" import story %}
+{% block body_class %}home{% endblock %}
+{% block nav %}<a href="#how">How it works</a><a href="#try">Try it</a><a href="#types">Damage types</a><a href="#model">Model</a><a href="#limits">Limits</a>{% endblock %}
 {% block content %}
-  {% if error %}
-  <div class="alert" role="alert">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
-    <span>{{ error }}</span>
-  </div>
-  {% endif %}
+  {% set names = config.class_names %}
+  {% set ap = config.val_ap_per_class %}
 
-  <section class="card reveal" aria-labelledby="upload-title">
-    <div class="card-head">
-      <div>
-        <h2 id="upload-title">Upload a road photo</h2>
-        <p class="meta">JPG or PNG, up to 10 MB. A photo taken from a car or while walking along the road works best.</p>
+  {# ------------------------------------------------------------------ hero #}
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow" data-reveal><span class="pulse"></span>Computer vision &middot; Faster R-CNN &middot; RDD2022</p>
+        <h1 data-reveal>Find road damage in a photo, <span class="grad">and watch every step the model takes.</span></h1>
+        <p class="lead" data-reveal>Upload a road photo. The detector marks cracks and potholes, then opens up its own work: the resized input, the feature maps,
+          the 1,000 regions it considered and how it chose the final boxes, in 2D and 3D.</p>
+        <div class="cta" data-reveal>
+          <a class="btn big" href="#try">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            Analyse a photo</a>
+          <a class="btn ghost big" href="#how">See how it works</a>
+        </div>
+        <ul class="hero-facts" data-reveal>
+          <li><b data-count-to="4">4</b><span>damage types</span></li>
+          <li><b data-count-to="7706" data-sep>7,706</b><span>road photos in the dataset</span></li>
+          <li><b data-count-to="1000" data-sep>1,000</b><span>regions checked per photo</span></li>
+        </ul>
+      </div>
+
+      {# A road drawn in CSS 3D: lane markings move, a scan line sweeps, detections rise off the surface. #}
+      <div class="hero-3d" aria-hidden="true">
+        <div class="scene" data-tilt>
+          <div class="road">
+            <i class="asphalt"></i>
+            <i class="edge l"></i><i class="edge r"></i><i class="centre"></i>
+            <svg class="cracks" viewBox="0 0 400 700" preserveAspectRatio="none">
+              <path d="M120 120 l14 22 -8 18 16 26 -6 20 12 30"/>
+              <path d="M250 300 l-20 12 -16-6 -22 14 -14-4 M232 312 l8 18 -10 14 M214 306 l-6 20"/>
+              <path d="M90 420 l20 10 18-8 16 12 20-6 M128 422 l-4 22 16 10 M146 430 l12 18 M110 430 l-10 18 14 12"/>
+              <path d="M300 520 q 30 10 20 40 q -20 24 -44 6 q -18-26 24-46z"/>
+              <path d="M180 600 l26 2 20 12 24-4"/>
+            </svg>
+            <div class="hbox" style="--c: var(--c3); left: 18%; top: 56%; width: 26%; height: 14%; --z: 70px; --d: 0s"><span>D20 &middot; alligator</span></div>
+            <div class="hbox" style="--c: var(--c4); left: 68%; top: 72%; width: 18%; height: 11%; --z: 46px; --d: .5s"><span>D40 &middot; pothole</span></div>
+            <div class="hbox" style="--c: var(--c1); left: 26%; top: 14%; width: 12%; height: 15%; --z: 32px; --d: 1s"><span>D00 &middot; crack</span></div>
+            <i class="scan"></i>
+          </div>
+          <div class="float f1"><b>Backbone</b><span>MobileNetV3 + FPN</span></div>
+          <div class="float f2"><b>1,000</b><span>region proposals</span></div>
+          <div class="float f3"><b>~1 s</b><span>on a laptop CPU</span></div>
+        </div>
       </div>
     </div>
-    <ul class="key" aria-label="Damage types the model looks for">
-      {% for id in [1, 2, 3, 4] %}
-      <li style="--c: var(--c{{ id }})"><i></i>{{ config.class_names[id|string] }}</li>
+    <a class="scroll-cue" href="#how" aria-label="Scroll to How it works"><i></i></a>
+  </section>
+
+  {# ------------------------------------------------------------------ marquee strip #}
+  <div class="strip" aria-hidden="true">
+    <div class="strip-in">
+      {% for _ in range(2) %}
+      <span>Upload</span><i></i><span>EXIF fix + RGB</span><i></i><span>Resize 800 px</span><i></i><span>Normalise</span><i></i><span>MobileNetV3 backbone</span><i></i>
+      <span>Feature pyramid</span><i></i><span>1,000 proposals</span><i></i><span>Classify 4 damage types</span><i></i><span>Non-max suppression</span><i></i><span>Your threshold</span><i></i>
       {% endfor %}
-    </ul>
+    </div>
+  </div>
 
-    <form id="upload" action="/predict" method="post" enctype="multipart/form-data" novalidate>
-      <label class="drop" id="drop">
-        <input type="file" name="image" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="hint">
-        <span class="icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-        </span>
-        <strong>Drop a road photo here</strong>
-        <span>or <span class="browse">browse your files</span></span>
-      </label>
+  {# ------------------------------------------------------------------ how it works #}
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Six things happen to every photo</h2>
+        <p class="sub">These are the model's <strong>real</strong> outputs for the sample photo from Northern Ireland, saved by <code>scripts/make_demo.py</code>.
+          Scroll, and the layers on the left change with each step. Drag them to turn the stack in 3D.</p>
+      </header>
+      {% if demo %}{{ story(demo, names) }}{% endif %}
+    </div>
+  </section>
 
-      <div class="client-error" id="client-error" role="alert" hidden></div>
+  {# ------------------------------------------------------------------ try it #}
+  <section class="section" id="try" aria-labelledby="upload-title">
+    <div class="wrap try-grid">
+      <header class="sec-head left" data-reveal>
+        <p class="eyebrow">Try it</p>
+        <h2>Analyse your own road photo</h2>
+        <p class="sub">The photo stays on this server only for the prediction and is not saved. After about a second you get the boxes,
+          every stage the model went through, and a 3D view of the result.</p>
+        <ul class="ticks-list">
+          <li>JPG or PNG, up to 10 MB</li>
+          <li>Taken from a car or while walking along the road</li>
+          <li>Change the confidence threshold now or later</li>
+        </ul>
+      </header>
 
-      <div class="preview" id="preview">
-        <div class="scan"><img id="thumb" alt="Selected photo preview"></div>
-        <div class="preview-text"><div class="name" id="fname"></div><div class="size" id="fsize"></div></div>
-        <button type="button" class="btn ghost sm" id="clear" aria-label="Remove the chosen photo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          Remove
-        </button>
-      </div>
-
-      <div class="thr" id="thr-upload">
-        <div class="thr-head">
-          <label for="threshold">Confidence threshold</label>
-          <output class="thr-val" for="threshold"><span data-thr>{{ threshold }}</span>%</output>
+      <div class="card upload-card" data-reveal>
+        {% if error %}
+        <div class="alert" role="alert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span>{{ error }}</span>
         </div>
-        <input type="range" class="slider" id="threshold" name="threshold"
-               min="{{ threshold_min }}" max="{{ threshold_max }}" step="1" value="{{ threshold }}"
-               aria-describedby="thr-help">
-        <div class="ticks" aria-hidden="true">{% for t in [threshold_min, 25, 50, 75, threshold_max] %}<span style="--x: {{ (t - threshold_min) / (threshold_max - threshold_min) }}">{{ t }}%</span>{% endfor %}</div>
-        <p class="meta" id="thr-help">Only boxes the model is at least this sure about are drawn. Lower finds more damage but adds false alarms.
-          You can change it again on the result page.</p>
-      </div>
+        {% endif %}
+        <div class="card-head">
+          <h3 id="upload-title">Upload a road photo</h3>
+          <ul class="key" aria-label="Damage types the model looks for">
+            {% for id in [1, 2, 3, 4] %}<li style="--c: var(--c{{ id }})"><i></i>{{ names[id|string] }}</li>{% endfor %}
+          </ul>
+        </div>
 
-      <div class="actions">
-        <button class="btn" type="submit" id="go"><span class="spinner" aria-hidden="true"></span><span class="txt">Detect damage</span></button>
-        <span class="hint" id="hint" aria-live="polite">Choose a photo to start.</span>
+        <form id="upload" action="/predict" method="post" enctype="multipart/form-data" novalidate>
+          <label class="drop" id="drop">
+            <input type="file" id="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="hint">
+            <span class="icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+            <strong>Drop a road photo here</strong>
+            <span>or <span class="browse">browse your files</span></span>
+          </label>
+          <div class="client-error" id="client-error" role="alert" hidden></div>
+
+          <div class="preview" id="preview">
+            <div class="scan"><img id="thumb" alt="Preview of the chosen photo"></div>
+            <div class="preview-text">
+              <div class="name" id="fname"></div>
+              <div class="size" id="fsize"></div>
+            </div>
+            <button type="button" class="btn ghost sm" id="clear">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              Remove</button>
+          </div>
+
+          <div class="thr">
+            <div class="thr-head">
+              <label for="threshold">Confidence threshold</label>
+              <output class="thr-val" for="threshold"><span data-thr>{{ threshold }}</span>%</output>
+            </div>
+            <input type="range" class="slider" id="threshold" name="threshold"
+                   min="{{ threshold_min }}" max="{{ threshold_max }}" step="1" value="{{ threshold }}" aria-describedby="thr-help">
+            <div class="ticks" aria-hidden="true">{% for t in [threshold_min, 25, 50, 75, threshold_max] %}<span style="--x: {{ (t - threshold_min) / (threshold_max - threshold_min) }}">{{ t }}%</span>{% endfor %}</div>
+            <p class="meta" id="thr-help">Only boxes the model is at least this sure about are drawn. Lower finds more damage but adds false alarms.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn big" type="submit" id="go">
+              <span class="spinner" aria-hidden="true"></span><span class="txt">Detect damage</span>
+            </button>
+            <span class="hint" id="hint" aria-live="polite">Choose a photo to start.</span>
+          </div>
+        </form>
+
+        <div class="samples">
+          <p class="samples-title">No photo to hand? Try one of these. None of them were used in training.</p>
+          <div class="sample-grid">
+            {% for s in samples %}
+            <figure class="sample">
+              <button type="button" data-sample="{{ s.file }}" aria-label="Analyse the sample photo from {{ s.place }}">
+                <img src="/samples/{{ s.file }}?thumb=1" alt="" loading="lazy">
+                <span>{{ s.place }}</span>
+              </button>
+              <figcaption><a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.author }}</a>, {{ s.licence }}</figcaption>
+            </figure>
+            {% endfor %}
+          </div>
+        </div>
       </div>
-    </form>
+    </div>
+  </section>
+
+  {# ------------------------------------------------------------------ damage types #}
+  <section class="section" id="types" aria-labelledby="types-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="eyebrow">What it looks for</p>
+        <h2 id="types-title">Four kinds of road damage</h2>
+        <p class="sub">The codes come from the RDD2022 dataset. The bar under each one is how well this model finds it on photos it never saw in training (average precision, higher is better).</p>
+      </header>
+      <div class="types">
+        {% set drawings = {
+          1: '<path d="M60 10 C58 40 66 60 60 90 S54 130 62 150"/><path d="M60 70 l-10 12 M62 110 l9 10"/>',
+          2: '<path d="M8 84 C40 78 60 92 92 82 S136 76 152 86"/><path d="M60 88 l6 12 M110 80 l-4-12"/>',
+          3: '<path d="M30 40 l30 12 26-10 30 14 M34 74 l28-4 22 12 34-8 M60 52 l2 20 -6 24 M86 42 l-2 30 8 22 M30 40 l4 34 -6 28 M116 46 l2 26 -4 30 M28 102 l30 4 30-6 28 6"/>',
+          4: '<ellipse cx="80" cy="80" rx="46" ry="30"/><path d="M50 74 c10-14 44-20 62-4"/><path d="M38 96 l-12 10 M122 92 l14 8"/>'
+        } %}
+        {% for id in [1, 2, 3, 4] %}
+        {% set name = names[id|string] %}
+        {% set score = ap[name] %}
+        <article class="type-card" style="--c: var(--c{{ id }}); --d: {{ loop.index0 * 0.08 }}s" data-reveal>
+          <svg class="draw" viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ drawings[id]|safe }}</svg>
+          <p class="code">{{ name.split(" - ")[0] }}</p>
+          <h3>{{ name.split(" - ")[1] }}</h3>
+          <p>{{ {1: "A crack running along the direction of travel, often at wheel paths or lane joints.",
+                 2: "A crack across the road, usually from temperature changes in the surface.",
+                 3: "A web of joined cracks like a crocodile's skin; the surface is starting to break up.",
+                 4: "A bowl-shaped hole where the surface has broken away."}[id] }}</p>
+          <div class="ap"><span>Validation AP</span><b>{{ "%.2f"|format(score) }}</b></div>
+          <div class="ap-bar"><i data-bar="{{ (score / 0.3 * 100)|round(1) }}"></i></div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# ------------------------------------------------------------------ model and data #}
+  <section class="section" id="model" aria-labelledby="model-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="eyebrow">Under the hood</p>
+        <h2 id="model-title">The model and its data</h2>
+      </header>
+      <div class="bento">
+        <div class="tile wide" data-reveal>
+          <p class="t-label">Architecture</p>
+          <p class="t-big">Faster R-CNN</p>
+          <p>MobileNetV3-Large backbone with a feature pyramid, pre-trained on COCO and fine-tuned on road damage. Small enough to answer in about a second on an ordinary CPU, without a GPU.</p>
+          <div class="arch">
+            <span>Photo</span><i></i><span>Backbone</span><i></i><span>FPN</span><i></i><span>RPN</span><i></i><span>ROI heads</span><i></i><span>Boxes</span>
+          </div>
+        </div>
+        <div class="tile" data-reveal>
+          <p class="t-label">Training photos</p>
+          <p class="t-big"><span data-count-to="{{ config.split_sizes.train }}" data-sep>{{ "{:,}".format(config.split_sizes.train) }}</span></p>
+          <p>RDD2022 India, split 70 / 15 / 15 so near-duplicate photos never cross between training and testing.</p>
+          <div class="split">
+            <i style="--w: 70%">Train</i><i style="--w: 15%">Val</i><i style="--w: 15%">Test</i>
+          </div>
+        </div>
+        <div class="tile" data-reveal>
+          <p class="t-label">Validation mAP@50</p>
+          <p class="t-big"><span data-count-to="{{ config.val_map50 }}" data-dec="2">{{ "%.2f"|format(config.val_map50) }}</span></p>
+          <p>Up from {{ "%.3f"|format(config.baseline_val_map50) }} for the COCO model before fine-tuning. Useful for sorting photos, not for decisions.</p>
+        </div>
+        <div class="tile" data-reveal>
+          <p class="t-label">Other countries</p>
+          <p class="t-big"><span data-count-to="{{ config.czech_map50 }}" data-dec="3">{{ "%.3f"|format(config.czech_map50) }}</span></p>
+          <p>mAP@50 on Czech roads. The model has learnt Indian roads; elsewhere it struggles.</p>
+        </div>
+        <div class="tile" data-reveal>
+          <p class="t-label">Speed</p>
+          <p class="t-big">~1 s</p>
+          <p>Per photo on a laptop CPU, measured end to end through the web app.</p>
+        </div>
+      </div>
+    </div>
   </section>
 {% endblock %}

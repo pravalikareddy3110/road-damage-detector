@@ -7,11 +7,13 @@
     720,
     720
   ],
-  "model_load_seconds": 0.67,
+  "model_load_seconds": 0.51,
   "runs": 10,
-  "forward_ms_mean": 967.9,
-  "forward_ms_std": 94.1,
-  "end_to_end_ms_mean": 976.9,
-  "end_to_end_ms_min": 813.9,
-  "end_to_end_ms_max": 1091.9
+  "forward_ms_mean": 960.8,
+  "forward_ms_std": 119.2,
+  "end_to_end_ms_mean": 970.2,
+  "end_to_end_ms_min": 837.2,
+  "end_to_end_ms_max": 1170.8,
+  "web_page_explain_ms_mean": 1022.3,
+  "web_page_explain_ms_std": 78.4
 }

@@ -127,3 +127,40 @@ def test_upload_page_has_remove_button_and_dark_theme(client):
     html = client.get("/").data.decode()
     assert 'id="clear"' in html and 'id="client-error"' in html
     assert '<meta name="color-scheme" content="dark">' in html
+
+
+# ---- the walkthrough of the model's stages, sample photos, landing page ----
+
+def test_explain_gives_the_same_detections_as_predict():
+    """The web page runs the model stage by stage; it must find exactly what predict() finds."""
+    from app import detector
+    image = detector.load_image((PARITY_DIR / "India_000053.jpg").read_bytes())
+    plain, staged = detector.predict(image, 0.3), detector.explain(image, 0.3)
+    assert staged["detections"] == plain["detections"] and staged["shown"] == plain["shown"]
+    ex = staged["explain"]
+    assert ex["n_proposals"] > 0 and 0 < len(ex["proposals"]) <= 150
+    assert set(ex["stage_ms"]) == {"prepare", "backbone", "proposals", "classify", "finish"}
+    assert all(ex[k].startswith("data:image/jpeg;base64,") for k in ("input_view", "heatmap", "objectness"))
+    assert len(ex["channels"]) == 12
+
+
+def test_result_page_shows_every_stage_and_3d_view(client):
+    html = post_with_threshold(client, "/predict", "30").data.decode()
+    assert "What happened to your photo" in html and html.count('class="layer') == 6
+    assert html.count('class="step"') == 6 and "data-terrain" in html
+    assert html.count('class="fb') == html.count('class="box')   # final layer has one box per candidate
+
+
+def test_landing_page_has_walkthrough_and_samples(client):
+    html = client.get("/").data.decode()
+    assert "Six things happen to every photo" in html and html.count('class="layer') == 6
+    assert html.count("data-sample=") == 4 and "CC BY-SA 2.0" in html
+
+
+def test_sample_photos_are_served_and_nothing_else(client):
+    r = client.get("/samples/unseen1_bengaluru_potholes.jpg?thumb=1")
+    assert r.status_code == 200 and r.mimetype == "image/jpeg"
+    assert Image.open(io.BytesIO(r.data)).width <= 480
+    assert client.get("/samples/unseen1_bengaluru_potholes.jpg").status_code == 200
+    assert client.get("/samples/model.pth").status_code == 404
+    assert client.get("/samples/..%2Fapp.py").status_code == 404

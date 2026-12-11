@@ -16,25 +16,40 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
 2. Wait for the setup to finish. The first start takes about 3–5 minutes, because it installs PyTorch and downloads the model.
 3. The app starts by itself in the terminal. When port 5000 pops up, click **Open in Browser**,
    or open the **Ports** tab and click the globe icon next to port 5000.
-4. Upload a JPG or PNG road photo. Sample photos are in `unseen_inputs/`; download one from the file explorer first.
+4. Upload a JPG or PNG road photo, or click one of the four sample photos under the upload form.
    Use the **confidence threshold** slider (default 50%) to show more or fewer boxes; on the result page it updates live.
    The result page can also hide or show each damage type, highlight a box by clicking it, and download the annotated image.
 
 If the app isn't running, type `python app.py` in the terminal. To run the tests, open a second terminal and run `python -m pytest -v`.
 
+## What the website shows
+
+- **Landing page**: a 3D road animation, a walkthrough of the six things the model does to a photo (using its real
+  outputs for a sample photo), the four damage types with how well the model finds each, the model and data, and the upload form.
+- **Result page**: the verdict and the time each stage took; *What happened to your photo*, the six real layers of this
+  photo (network input, feature-strength map, RPN objectness and proposals, scored candidates, final boxes) stacked in 3D
+  as you scroll; a 3D view where every detection stands up from the photo, taller when more confident; then the boxes,
+  the list, the threshold slider and the other controls.
+- The feature-strength map shows where the backbone responds strongly, not where damage is. Both pages end with the
+  system's limits. All 3D effects are plain CSS, with no external libraries, so the site also works offline.
+
 ## Repository layout
 
 ```
-app.py               Flask routes: GET / (upload form), POST /predict (result page), POST /api/predict (JSON)
-inference.py         Loads the model once; image checks, preprocessing, prediction, drawing boxes
+app.py               Flask routes: GET / (landing + upload), POST /predict (result page), POST /api/predict (JSON),
+                     GET /samples/<name> (the four sample photos)
+inference.py         Loads the model once; image checks, preprocessing, predict(), explain() (the same model run
+                     stage by stage, keeping each stage's output for the web page), drawing boxes
 model/
   model.pth          Exported weights (state_dict) of the best checkpoint
   config.json        Architecture, class labels, thresholds, versions and validation metrics
   parity_notebook.json + parity_images/   Notebook outputs for the parity check
-templates/           HTML pages (Jinja2)
-static/              style.css (dark theme) and app.js (upload checks, live slider, filters, download)
+templates/           HTML pages (Jinja2); _pipeline.html is the six-step walkthrough used on both pages
+static/              style.css (dark theme, CSS 3D), app.js (upload checks, samples, scroll story, 3D drag, live slider,
+                     filters, download), demo/ (the model's real stage outputs for the landing page)
 colab/               The Colab notebook that retrains the model and writes everything in model/
-scripts/             parity_check.py, collect_evidence.py, time_inference.py, check_architecture.py
+scripts/             parity_check.py, collect_evidence.py, time_inference.py, check_architecture.py,
+                     make_demo.py (re-run after replacing model.pth to refresh static/demo/)
 tests/test_app.py    Automated tests, including invalid inputs and the confidence threshold
 unseen_inputs/       Road photos that are not from the dataset (see SOURCES.md)
 .devcontainer/       GitHub Codespaces setup (Python 3.12, Git LFS, CPU PyTorch, starts the app)
