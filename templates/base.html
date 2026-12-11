@@ -35,7 +35,7 @@
       <div class="stats">
         <span class="chip">Validation mAP@50 {{ "%.2f"|format(config.val_map50) }}</span>
         <span class="chip">Czech roads mAP@50 {{ "%.3f"|format(config.czech_map50) }}</span>
-        <span class="chip">Boxes shown at &ge; {{ "%.0f"|format(config.display_score_threshold * 100) }}% confidence</span>
+        <span class="chip">Default threshold {{ "%.0f"|format(config.display_score_threshold * 100) }}% (adjustable)</span>
       </div>
     </section>
   </main>

@@ -5,6 +5,10 @@ Routes
   POST /predict      HTML result page
   POST /api/predict  same prediction as JSON (used by the parity and timing scripts)
 
+Both POST routes take the photo as the form field "image" and an optional
+"threshold": the confidence, in percent (5-95), a box needs to be shown. It
+defaults to 50. On the result page a slider then changes it live in the browser.
+
 The model is loaded once, at start-up, by inference.RoadDamageDetector.
 """
 
@@ -19,6 +23,8 @@ from inference import InvalidImageError, RoadDamageDetector
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
 MAX_UPLOAD_MB = 10
+THRESHOLD_MIN, THRESHOLD_MAX = 5, 95  # percent; the model returns nothing below 5%
+MAX_CANDIDATES = 30  # most boxes the result page draws (the slider can reveal down to 5%)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
@@ -45,9 +51,42 @@ def read_upload() -> tuple[str, bytes]:
     return file.filename, data
 
 
-def run(data: bytes):
+def default_threshold() -> int:
+    return round(detector.display_threshold * 100)
+
+
+def read_threshold(raw: str | None) -> int:
+    """Parse the threshold field (percent). Empty means the default; anything else must be 5-95."""
+    if raw is None or raw.strip() == "":
+        return default_threshold()
+    try:
+        value = float(raw)
+    except ValueError:
+        value = float("nan")
+    if not THRESHOLD_MIN <= value <= THRESHOLD_MAX:  # also False for NaN
+        raise UploadError(
+            f"The confidence threshold must be a number from {THRESHOLD_MIN} to {THRESHOLD_MAX} (percent)."
+        )
+    return round(value)
+
+
+def run(data: bytes, threshold: int):
     image = detector.load_image(data)
-    return image, detector.predict(image)
+    return image, detector.predict(image, threshold / 100)
+
+
+def page_args(threshold: int | None = None) -> dict:
+    """Values every page template needs."""
+    return dict(config=detector.config, threshold=threshold or default_threshold(),
+                threshold_min=THRESHOLD_MIN, threshold_max=THRESHOLD_MAX)
+
+
+def remembered_threshold() -> int:
+    """Threshold to pre-set on the upload form (kept when coming back from a result)."""
+    try:
+        return read_threshold(request.values.get("threshold"))
+    except UploadError:
+        return default_threshold()
 
 
 def to_data_url(image) -> str:
@@ -58,31 +97,35 @@ def to_data_url(image) -> str:
 
 @app.get("/")
 def index():
-    return render_template("index.html", config=detector.config)
+    return render_template("index.html", **page_args(remembered_threshold()))
 
 
 @app.post("/predict")
 def predict():
     try:
+        threshold = read_threshold(request.form.get("threshold"))
         filename, data = read_upload()
-        image, result = run(data)
+        image, result = run(data, threshold)
     except (UploadError, InvalidImageError) as exc:
-        return render_template("index.html", config=detector.config, error=str(exc)), 400
-    # Boxes are drawn in the page as HTML overlays (animated, hoverable), so send the clean photo.
+        return render_template("index.html", error=str(exc), **page_args(remembered_threshold())), 400
+    # Boxes are drawn in the page as HTML overlays (animated, hoverable, filtered live by the
+    # slider), so send the clean photo plus every candidate the model returned.
     return render_template(
         "result.html",
         filename=filename,
         result=result,
+        candidates=result["detections"][:MAX_CANDIDATES],
         image_url=to_data_url(image),
-        config=detector.config,
+        **page_args(threshold),
     )
 
 
 @app.post("/api/predict")
 def api_predict():
     try:
+        threshold = read_threshold(request.form.get("threshold"))
         filename, data = read_upload()
-        _, result = run(data)
+        _, result = run(data, threshold)
     except (UploadError, InvalidImageError) as exc:
         return jsonify(error=str(exc)), 400
     return jsonify(filename=filename, **result)
@@ -93,7 +136,7 @@ def too_large(_):
     message = f"The file is larger than {MAX_UPLOAD_MB} MB. Please upload a smaller image."
     if request.path.startswith("/api/"):
         return jsonify(error=message), 413
-    return render_template("index.html", config=detector.config, error=message), 413
+    return render_template("index.html", error=message, **page_args()), 413
 
 
 if __name__ == "__main__":

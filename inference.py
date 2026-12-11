@@ -89,8 +89,13 @@ class RoadDamageDetector:
             raise InvalidImageError("The file is not a readable JPG or PNG image.") from exc
 
     @torch.inference_mode()
-    def predict(self, image: Image.Image) -> dict:
-        """Run the detector. Returns every detection (score >= box_score_thresh)."""
+    def predict(self, image: Image.Image, threshold: float | None = None) -> dict:
+        """Run the detector. Returns every detection (score >= box_score_thresh).
+
+        `threshold` (0-1) decides which detections count as "shown"; it defaults to
+        the display_score_threshold in config.json (0.5).
+        """
+        threshold = self.display_threshold if threshold is None else float(threshold)
         start = time.perf_counter()
         output = self.model([to_tensor(image)])[0]
         elapsed_ms = (time.perf_counter() - start) * 1000
@@ -104,8 +109,9 @@ class RoadDamageDetector:
             }
             for box, label, score in zip(output["boxes"], output["labels"], output["scores"])
         ]
-        shown = [d for d in detections if d["score"] >= self.display_threshold]
+        shown = [d for d in detections if d["score"] >= threshold]
         return {
+            "threshold": threshold,
             "detections": detections,
             "shown": shown,
             "damage_found": bool(shown),

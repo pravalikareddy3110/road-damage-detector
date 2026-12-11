@@ -10,6 +10,11 @@
   <section class="card reveal">
     <h2>Upload a road photo</h2>
     <p class="meta">JPG or PNG, up to 10 MB. A photo taken from a car or while walking along the road works best.</p>
+    <div class="legend key" aria-label="Damage types the model looks for">
+      {% for id in [1, 2, 3, 4] %}
+      <span class="lg" style="--c: var(--c{{ id }})"><i></i>{{ config.class_names[id|string] }}</span>
+      {% endfor %}
+    </div>
 
     <form id="upload" action="/predict" method="post" enctype="multipart/form-data">
       <label class="drop" id="drop">
@@ -24,6 +29,19 @@
       <div class="preview" id="preview">
         <div class="scan"><img id="thumb" alt="Selected photo preview"></div>
         <div><div class="name" id="fname"></div><div class="size" id="fsize"></div></div>
+      </div>
+
+      <div class="thr" id="thr-upload">
+        <div class="thr-head">
+          <label for="threshold">Confidence threshold</label>
+          <output class="thr-val" for="threshold"><span data-thr>{{ threshold }}</span>%</output>
+        </div>
+        <input type="range" class="slider" id="threshold" name="threshold"
+               min="{{ threshold_min }}" max="{{ threshold_max }}" step="1" value="{{ threshold }}"
+               aria-describedby="thr-help">
+        <div class="ticks" aria-hidden="true">{% for t in [threshold_min, 25, 50, 75, threshold_max] %}<span style="--x: {{ (t - threshold_min) / (threshold_max - threshold_min) }}">{{ t }}%</span>{% endfor %}</div>
+        <p class="meta" id="thr-help">Only boxes the model is at least this sure about are drawn. Lower finds more damage but adds false alarms.
+          You can change it again on the result page.</p>
       </div>
 
       <div class="actions">

@@ -69,3 +69,47 @@ def test_invalid_inputs_give_message_not_crash(client, data, filename, message):
 def test_no_file_selected(client):
     r = client.post("/predict", data={}, content_type="multipart/form-data")
     assert r.status_code == 400 and b"No file was selected" in r.data
+
+
+# ---- confidence threshold (slider) ----
+
+def post_with_threshold(client, url, threshold):
+    path = PARITY_DIR / "India_000053.jpg"
+    return client.post(url, data={"image": (io.BytesIO(path.read_bytes()), path.name), "threshold": threshold},
+                       content_type="multipart/form-data")
+
+
+def test_threshold_filters_shown_detections(client):
+    low = post_with_threshold(client, "/api/predict", "10").get_json()
+    high = post_with_threshold(client, "/api/predict", "90").get_json()
+    assert low["threshold"] == 0.10 and high["threshold"] == 0.90
+    assert low["detections"] == high["detections"]            # the model output does not change...
+    assert all(d["score"] >= 0.10 for d in low["shown"])       # ...only which boxes count as shown
+    assert all(d["score"] >= 0.90 for d in high["shown"])
+    assert len(low["shown"]) >= len(high["shown"])
+
+
+def test_default_threshold_is_50_percent(client):
+    body = post(client, "/api/predict", (PARITY_DIR / "India_000053.jpg").read_bytes(), "a.jpg").get_json()
+    assert body["threshold"] == 0.5
+
+
+@pytest.mark.parametrize("bad", ["abc", "200", "-5", "nan", "4", "96"])
+def test_invalid_threshold_gives_message(client, bad):
+    r = post_with_threshold(client, "/predict", bad)
+    assert r.status_code == 400 and b"confidence threshold must be a number from 5 to 95" in r.data
+    assert post_with_threshold(client, "/api/predict", bad).status_code == 400
+
+
+def test_result_page_has_live_slider(client):
+    r = post_with_threshold(client, "/predict", "30")
+    html = r.data.decode()
+    assert r.status_code == 200
+    assert 'type="range"' in html and 'value="30"' in html
+    assert html.count("data-score=") >= 2                      # candidates carry scores for live filtering
+    assert 'href="/?threshold=30"' in html                     # "Try another photo" keeps the setting
+
+
+def test_upload_form_remembers_threshold(client):
+    assert b'value="30"' in client.get("/?threshold=30").data
+    assert b'value="50"' in client.get("/?threshold=oops").data  # bad value falls back to the default

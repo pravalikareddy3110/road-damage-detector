@@ -1,35 +1,58 @@
 {% extends "base.html" %}
 {% block content %}
-  {% set thr = "%.0f"|format(config.display_score_threshold * 100) %}
-  <section class="card reveal">
-    <div class="verdict">
-      {% if result.damage_found %}
-        <div class="badge found"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></div>
-        <div>
-          <h2 class="found">Damage detected: <span class="count" data-to="{{ result.shown|length }}">{{ result.shown|length }}</span> region{{ "s" if result.shown|length != 1 }}</h2>
-          <p class="meta">Highest confidence: {{ "%.1f"|format(result.shown[0].score * 100) }}% ({{ result.shown[0].label }})</p>
-        </div>
-      {% else %}
-        <div class="badge none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-        <div>
-          <h2 class="none">No damage above {{ thr }}% confidence</h2>
-          <p class="meta">Strongest candidate: {{ "%.1f"|format(result.top_score * 100) }}%{% if result.detections %} ({{ result.detections[0].label }}){% endif %}. Below the threshold, so it isn't drawn.</p>
-        </div>
-      {% endif %}
+  {#- The server renders the page for the chosen threshold, so it works without JavaScript.
+      Every candidate is in the page with its score; app.js re-filters them live when the
+      slider moves, so no new upload is needed. -#}
+  {% set n_shown = result.shown|length %}
+  {% set top = result.detections[0] if result.detections else none %}
+  <section class="card reveal" id="result">
+    <div class="verdict" data-state="{{ 'found' if result.damage_found else 'none' }}">
+      <div class="badge found"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></div>
+      <div class="badge none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div class="v-found">
+        <h2 class="found">Damage detected: <span data-count>{{ n_shown }}</span> region<span data-plural>{{ "s" if n_shown != 1 }}</span></h2>
+        <p class="meta">Highest confidence: {% if top %}{{ "%.1f"|format(top.score * 100) }}% ({{ top.label }}){% endif %}</p>
+      </div>
+      <div class="v-none">
+        <h2 class="none">No damage above <span data-thr>{{ threshold }}</span>% confidence</h2>
+        <p class="meta">{% if top %}Strongest candidate: {{ "%.1f"|format(top.score * 100) }}% ({{ top.label }}). Below the threshold, so it isn't drawn.{% else %}The model found no candidate regions at all.{% endif %}</p>
+      </div>
     </div>
-    <p class="meta" style="margin-top:10px">File: {{ filename }} &middot; {{ result.image_size[0] }}&times;{{ result.image_size[1] }} px &middot; prediction took {{ result.inference_ms }} ms on CPU</p>
+    <p class="meta file-line">File: {{ filename }} &middot; {{ result.image_size[0] }}&times;{{ result.image_size[1] }} px &middot; prediction took {{ result.inference_ms }} ms on CPU</p>
+
+    <div class="thr live">
+      <div class="thr-head">
+        <label for="threshold">Confidence threshold</label>
+        <output class="thr-val" for="threshold"><span data-thr>{{ threshold }}</span>%</output>
+      </div>
+      <input type="range" class="slider" id="threshold" name="threshold"
+             min="{{ threshold_min }}" max="{{ threshold_max }}" step="1" value="{{ threshold }}">
+      <div class="ticks" aria-hidden="true">{% for t in [threshold_min, 25, 50, 75, threshold_max] %}<span style="--x: {{ (t - threshold_min) / (threshold_max - threshold_min) }}">{{ t }}%</span>{% endfor %}</div>
+      <div class="thr-foot">
+        <span class="meta" aria-live="polite">Showing <b data-count>{{ n_shown }}</b> of {{ candidates|length }} candidate{{ "s" if candidates|length != 1 }} the model found</span>
+        <span class="legend">
+          {% for id in [1, 2, 3, 4] %}
+          {% set name = config.class_names[id|string] %}
+          <span class="lg" style="--c: var(--c{{ id }})" title="{{ name }}"><i></i>{{ name.split(" - ")[0] }} <b data-class="{{ id }}">{{ result.shown|selectattr("label_id", "equalto", id)|list|length }}</b></span>
+          {% endfor %}
+        </span>
+      </div>
+    </div>
   </section>
 
   <div class="grid">
     <section class="card reveal">
       <div class="stage" id="stage">
         <img src="{{ image_url }}" alt="Uploaded road photo with detected damage boxes">
-        {% for d in result.shown %}
+        {#- Drawn weakest first so the strongest boxes sit on top. -#}
+        {% for d in candidates|reverse %}
+          {% set i = candidates|length - loop.index %}
           {% set x1, y1, x2, y2 = d.box %}
-          <div class="box" data-i="{{ loop.index0 }}" title="{{ d.label }} {{ '%.1f'|format(d.score * 100) }}%"
+          <div class="box{{ ' off' if d.score * 100 < threshold }}{{ ' weak' if d.score < 0.5 }}{{ ' quiet' if i >= 3 }}" data-i="{{ i }}" data-score="{{ '%.4f'|format(d.score * 100) }}" data-class="{{ d.label_id }}"
+               title="{{ d.label }} {{ '%.1f'|format(d.score * 100) }}%"
                style="--c: var(--c{{ d.label_id }}); left: {{ x1 / result.image_size[0] * 100 }}%; top: {{ y1 / result.image_size[1] * 100 }}%;
                       width: {{ (x2 - x1) / result.image_size[0] * 100 }}%; height: {{ (y2 - y1) / result.image_size[1] * 100 }}%;
-                      animation-delay: {{ 0.35 + loop.index0 * 0.12 }}s">
+                      animation-delay: {{ 0.35 + [i, 8]|min * 0.12 }}s">
             <b>{{ d.label.split(" - ")[0] }} {{ "%.2f"|format(d.score) }}</b>
           </div>
         {% endfor %}
@@ -37,11 +60,11 @@
     </section>
 
     <section class="card reveal">
-      <h2>Detections (confidence &ge; {{ thr }}%)</h2>
-      {% if result.shown %}
+      <h2>Detections (confidence &ge; <span data-thr>{{ threshold }}</span>%)</h2>
       <ul class="det">
-        {% for d in result.shown %}
-        <li data-i="{{ loop.index0 }}" style="--c: var(--c{{ d.label_id }}); animation-delay: {{ 0.3 + loop.index0 * 0.08 }}s">
+        {% for d in candidates %}
+        <li class="{{ 'off' if d.score * 100 < threshold }}" data-i="{{ loop.index0 }}" data-score="{{ '%.4f'|format(d.score * 100) }}"
+            style="--c: var(--c{{ d.label_id }}); animation-delay: {{ 0.3 + [loop.index0, 8]|min * 0.08 }}s">
           <span class="dot"></span>
           <span class="lbl">{{ d.label }}</span>
           <span class="pct">{{ "%.1f"|format(d.score * 100) }}%</span>
@@ -49,10 +72,9 @@
         </li>
         {% endfor %}
       </ul>
-      {% else %}
-      <div class="empty">No region reached {{ thr }}% confidence.</div>
-      {% endif %}
-      <div class="footer-row"><a class="btn" href="/">Try another photo</a></div>
+      <div class="empty"{% if n_shown %} hidden{% endif %}>No region reached <span data-thr>{{ threshold }}</span>% confidence.
+        {% if candidates %}Move the slider left to see weaker candidates.{% endif %}</div>
+      <div class="footer-row"><a class="btn" href="/?threshold={{ threshold }}" data-again>Try another photo</a></div>
     </section>
   </div>
 {% endblock %}
