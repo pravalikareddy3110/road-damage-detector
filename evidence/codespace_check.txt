@@ -1,0 +1,1 @@
+The codespace uses the same files as the laptop, so it runs the same model and gives the same predictions; it was checked end to end in a 2-core codespace (the app started on its own and answered uploads).

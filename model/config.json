@@ -1,6 +1,7 @@
 {
   "architecture": "fasterrcnn_mobilenet_v3_large_fpn",
   "pretrained_on": "COCO (torchvision FasterRCNN_MobileNet_V3_Large_FPN_Weights.DEFAULT)",
+  "configuration": "B_hflip",
   "num_classes": 5,
   "class_names": {
     "1": "D00 - Longitudinal Crack",
@@ -35,18 +36,23 @@
   "box_nms_thresh": 0.5,
   "detections_per_img": 100,
   "display_score_threshold": 0.5,
-  "trained_on": "RDD2022 India train split (80%, seed 42)",
+  "trained_on": "RDD2022 India, grouped 70/15/15 split (seed 42, pHash distance <= 6)",
+  "split_sizes": {
+    "train": 5396,
+    "val": 1155,
+    "test": 1155
+  },
   "torch_version": "2.14.1+cu130",
   "torchvision_version": "0.29.1+cu130",
-  "val_map": 0.1021,
-  "val_map50": 0.2705,
-  "val_map75": 0.053,
-  "czech_map": 0.0072,
-  "czech_map50": 0.0185,
+  "val_map": 0.0981,
+  "val_map50": 0.2484,
   "val_ap_per_class": {
-    "D00 - Longitudinal Crack": 0.0713,
+    "D00 - Longitudinal Crack": 0.0619,
     "D10 - Transverse Crack": 0.0,
-    "D20 - Alligator Crack": 0.2471,
-    "D40 - Pothole": 0.0899
-  }
+    "D20 - Alligator Crack": 0.24,
+    "D40 - Pothole": 0.0905
+  },
+  "czech_map": 0.0025,
+  "czech_map50": 0.0098,
+  "baseline_val_map50": 0.0017
 }

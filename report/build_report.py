@@ -64,6 +64,8 @@ unseen_cells = "".join(
     + f"</figcaption></figure>"
     for u in unseen
 )
+ums = [u["inference_ms"] / 1000 for u in unseen]
+ut = f"in the app the four unseen photos took {min(ums):.1f}–{max(ums):.1f} s each"
 invalid_rows = "".join(
     f"<tr><td>{esc(i['case'])}</td><td>{i['status']}</td><td>“{esc(i['message'])}”</td><td>{'yes' if i['server_still_up'] else 'NO'}</td></tr>"
     for i in invalid
@@ -126,15 +128,17 @@ figure {{ margin: 0; }} figure img {{ width: 100%; height: 140px; object-fit: co
 <p class="sub">Road damage detection on RDD2022 · Faster R-CNN MobileNetV3-Large-FPN · Pravalika Reddy Kotla · GitHub: <a href="{REPO_URL}">{REPO_URL}</a></p>
 
 <h2>1. The export</h2>
-<p>The Milestone 2 weights only lived in Colab's temporary <code>/content</code> folder, so they were lost when the runtime was recycled. I retrained the same model with the same recipe
-(COCO-pretrained, SGD, 5 epochs at lr 0.005 then 5 at lr 0.001, 80/20 India train/validation split with seed 42) in <code>colab/Milestone3_export.ipynb</code>. One change: the records are now sorted by file name before splitting, so the split is reproducible on any machine. The validation images are therefore not exactly the ones used in Milestone 2, and the numbers below are not directly comparable with it.
-This time the notebook saves a checkpoint to Google Drive after every epoch and keeps the epoch with the best validation mAP@50 (epoch {best['epoch']}, mAP@50 {best['val_map50']:.3f}).
-Final validation results: mAP@50 <b>{cfg['val_map50']:.3f}</b>, mAP@50:95 {cfg['val_map']:.3f}; per class AP {esc(ap_text)}; Czech cross-country set (my Milestone 2 test set, evaluated again on the retrained model) mAP@50 {cfg['czech_map50']:.3f}.</p>
+<p>The Milestone 2 weights only lived in Colab's temporary <code>/content</code> folder and were lost when the runtime was recycled. The model was therefore retrained in the revised Milestone 2 notebook, <code>colab/Milestone2_revised.ipynb</code>, which also fixes the Milestone 2 feedback.
+It uses the same recipe (COCO-pretrained, SGD, 5 epochs at lr 0.005 then 5 at lr 0.001) on a new <b>70/15/15 India train/validation/test split</b> ({cfg['split_sizes']['train']:,} / {cfg['split_sizes']['val']:,} / {cfg['split_sizes']['test']:,} images, seed 42). The split is made by near-duplicate group (perceptual hash), so near-identical photos never sit on both sides.
+Two configurations were compared on validation, without and with horizontal-flip augmentation. The app uses the better one (<b>{esc(cfg['configuration'])}</b>, best epoch {best['epoch']}).
+The notebook saves a checkpoint to Google Drive after every epoch and keeps the epoch with the best validation mAP@50.
+Validation results: mAP@50 <b>{cfg['val_map50']:.3f}</b> (the simple baseline rule scores {cfg['baseline_val_map50']:.3f}), mAP@50:95 {cfg['val_map']:.3f}; per class AP {esc(ap_text)}. Czech cross-country set: mAP@50 {cfg['czech_map50']:.3f}.
+The India test split is <b>not</b> used here. It is kept for the final report.</p>
 <table><tr><th>Artefact leaving Colab</th><th>What it is and why the app needs it</th></tr>
 <tr><td><code>model.pth</code> (≈{(ROOT / 'model' / 'model.pth').stat().st_size / 1e6:.0f} MB)</td><td><code>state_dict</code> of the best checkpoint. It holds only the weights, no pickled code, and is loaded with <code>weights_only=True</code>.</td></tr>
 <tr><td><code>config.json</code></td><td>Architecture name, number of classes, class labels (RDD code → name), preprocessing, the model's internal resize/normalise settings, score threshold (0.05), detections per image (100), the display threshold used by the app ({cfg['display_score_threshold']}), torch/torchvision versions ({cfg['torch_version']} / {cfg['torchvision_version']}) and the validation metrics shown on the page.</td></tr>
 <tr><td><code>parity_notebook.json</code>, <code>parity_images/</code></td><td>Three validation images and the notebook's top-5 detections for each, computed on CPU. These are the reference for the parity check.</td></tr>
-<tr><td><code>training_history.json</code>, <code>training_curves.png</code></td><td>Per-epoch training loss and validation mAP, for the report.</td></tr></table>
+<tr><td><code>training_history.json</code>, <code>training_curves.png</code>, <code>experiments.csv</code>, <code>split.json</code></td><td>Per-epoch loss and validation mAP, the configuration table, and the file names in each split, so the split can be reproduced exactly.</td></tr></table>
 <pre>{esc(EXPORT_CODE)}</pre>
 <p>The app rebuilds the network without downloading anything (<code>inference.build_model</code>: MobileNetV3 backbone with frozen batch-norm, 3-level FPN, the same anchors) and loads <code>model.pth</code> with <code>strict=True</code>. That fails loudly if a single layer differs.
 <code>scripts/check_architecture.py</code> confirms that this rebuild gives bit-identical outputs to torchvision's own builder.</p>
@@ -174,7 +178,7 @@ For a detector the “probabilities” are the per-box class scores. The table s
 <tr><td>{esc(timing['cpu'])}</td><td>{timing['torch_threads']}</td><td>{timing['image_size'][0]}×{timing['image_size'][1]}</td>
 <td><b>{timing['forward_ms_mean'] / 1000:.2f} s</b> ± {timing['forward_ms_std'] / 1000:.2f} (mean of {timing['runs']}, after 1 warm-up)</td>
 <td>{timing['end_to_end_ms_mean'] / 1000:.2f} s (min {timing['end_to_end_ms_min'] / 1000:.2f}, max {timing['end_to_end_ms_max'] / 1000:.2f})</td><td>{timing['model_load_seconds']:.1f} s</td></tr></table>
-<p>PyTorch {esc(timing['torch_version'])}, measured with <code>scripts/time_inference.py</code>. Under two seconds per photo is fine for a tool where someone uploads one photo at a time, but far too slow for live dash-cam video. The model upsamples every image to 800 px on its shorter side, which dominates the cost. Larger photos take longer: the model resizes the 1024×685 photo in the result screenshot to about 1196×800, half as many pixels again as the 800×800 timing image, and in the app the four unseen photos took 2.2–3.6 s each (the laptop's speed also varies between runs).</p></div>
+<p>PyTorch {esc(timing['torch_version'])}, measured with <code>scripts/time_inference.py</code>. About one second per photo is fine for a tool where someone uploads one photo at a time, but far too slow for live dash-cam video. The model upsamples every image to 800 px on its shorter side, which dominates the cost, so larger photos take longer: {ut} (the laptop's speed also varies between runs).</p></div>
 
 <div class="keep"><h2>5. How to run it</h2>
 <h3>5.1 On a laptop (Windows, PowerShell)</h3>
@@ -200,10 +204,12 @@ installs the CPU-only requirements, and starts the app, which listens on 0.0.0.0
 <li>The app starts by itself in the terminal (<code>python app.py</code>). When port 5000 appears, click <b>Open in Browser</b>, or use the globe icon in the <b>Ports</b> tab.</li>
 <li>Upload a JPG or PNG road photo. Run the tests in a second terminal with <code>python -m pytest -v</code>.</li>
 </ol>
-<p>Checked in a 2-core codespace: the Northern Ireland photo gave the same three detections as on the laptop (alligator crack 73.3 %, potholes 53.6 % and 50.2 %) in 1.4 s.</p></div>
+<p>CODESPACE_CHECK</p></div>
 </body></html>"""
 
 comment_file = EV / "unseen_comment.txt"
+cs = EV / "codespace_check.txt"
+page = page.replace("CODESPACE_CHECK", esc(cs.read_text().strip()) if cs.exists() else "")
 page = page.replace("UNSEEN_COMMENT", esc(comment_file.read_text().strip()) if comment_file.exists() else "")
 OUT.mkdir(exist_ok=True)
 html_path = OUT / "Milestone3_report.html"

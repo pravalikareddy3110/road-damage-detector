@@ -1,137 +1,137 @@
 [
   {
-    "image": "India_006640.jpg",
+    "image": "India_000053.jpg",
     "rank": 1,
-    "class": "D40",
-    "notebook": "0.8580",
-    "app": "0.8580",
-    "|diff|": "2.2e-07",
+    "class": "D20",
+    "notebook": "0.9207",
+    "app": "0.9207",
+    "|diff|": "4.6e-07",
     "match@3dp": "OK"
   },
   {
-    "image": "India_006640.jpg",
+    "image": "India_000053.jpg",
     "rank": 2,
-    "class": "D40",
-    "notebook": "0.7693",
-    "app": "0.7693",
-    "|diff|": "8.9e-08",
+    "class": "D00",
+    "notebook": "0.5530",
+    "app": "0.5530",
+    "|diff|": "2.1e-07",
     "match@3dp": "OK"
   },
   {
-    "image": "India_006640.jpg",
+    "image": "India_000053.jpg",
+    "rank": 3,
+    "class": "D00",
+    "notebook": "0.5213",
+    "app": "0.5213",
+    "|diff|": "3.4e-07",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000053.jpg",
+    "rank": 4,
+    "class": "D40",
+    "notebook": "0.3114",
+    "app": "0.3114",
+    "|diff|": "3.0e-07",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000053.jpg",
+    "rank": 5,
+    "class": "D20",
+    "notebook": "0.1057",
+    "app": "0.1057",
+    "|diff|": "5.4e-07",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000054.jpg",
+    "rank": 1,
+    "class": "D20",
+    "notebook": "0.7866",
+    "app": "0.7866",
+    "|diff|": "3.7e-07",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000054.jpg",
+    "rank": 2,
+    "class": "D00",
+    "notebook": "0.2939",
+    "app": "0.2939",
+    "|diff|": "6.0e-08",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000054.jpg",
     "rank": 3,
     "class": "D40",
-    "notebook": "0.5683",
-    "app": "0.5683",
-    "|diff|": "5.8e-07",
+    "notebook": "0.2218",
+    "app": "0.2218",
+    "|diff|": "3.2e-07",
     "match@3dp": "OK"
   },
   {
-    "image": "India_006640.jpg",
+    "image": "India_000054.jpg",
     "rank": 4,
+    "class": "D40",
+    "notebook": "0.1900",
+    "app": "0.1900",
+    "|diff|": "4.5e-07",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000054.jpg",
+    "rank": 5,
+    "class": "D20",
+    "notebook": "0.1026",
+    "app": "0.1026",
+    "|diff|": "1.4e-07",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000067.jpg",
+    "rank": 1,
+    "class": "D20",
+    "notebook": "0.5941",
+    "app": "0.5941",
+    "|diff|": "3.3e-08",
+    "match@3dp": "OK"
+  },
+  {
+    "image": "India_000067.jpg",
+    "rank": 2,
     "class": "D20",
     "notebook": "0.5112",
     "app": "0.5112",
-    "|diff|": "8.2e-07",
+    "|diff|": "3.5e-07",
     "match@3dp": "OK"
   },
   {
-    "image": "India_006640.jpg",
-    "rank": 5,
-    "class": "D40",
-    "notebook": "0.5037",
-    "app": "0.5037",
-    "|diff|": "1.2e-06",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_007852.jpg",
-    "rank": 1,
-    "class": "D40",
-    "notebook": "0.7590",
-    "app": "0.7590",
-    "|diff|": "7.6e-07",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_007852.jpg",
-    "rank": 2,
-    "class": "D40",
-    "notebook": "0.7374",
-    "app": "0.7374",
-    "|diff|": "1.9e-07",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_007852.jpg",
+    "image": "India_000067.jpg",
     "rank": 3,
     "class": "D40",
-    "notebook": "0.5716",
-    "app": "0.5716",
-    "|diff|": "4.0e-07",
+    "notebook": "0.4968",
+    "app": "0.4968",
+    "|diff|": "2.9e-07",
     "match@3dp": "OK"
   },
   {
-    "image": "India_007852.jpg",
+    "image": "India_000067.jpg",
     "rank": 4,
     "class": "D40",
-    "notebook": "0.4721",
-    "app": "0.4721",
-    "|diff|": "2.7e-07",
+    "notebook": "0.3313",
+    "app": "0.3313",
+    "|diff|": "7.8e-08",
     "match@3dp": "OK"
   },
   {
-    "image": "India_007852.jpg",
+    "image": "India_000067.jpg",
     "rank": 5,
-    "class": "D40",
-    "notebook": "0.4038",
-    "app": "0.4038",
-    "|diff|": "7.0e-07",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_006970.jpg",
-    "rank": 1,
-    "class": "D40",
-    "notebook": "0.7605",
-    "app": "0.7605",
-    "|diff|": "7.7e-07",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_006970.jpg",
-    "rank": 2,
-    "class": "D40",
-    "notebook": "0.4955",
-    "app": "0.4955",
-    "|diff|": "1.0e-06",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_006970.jpg",
-    "rank": 3,
-    "class": "D40",
-    "notebook": "0.2300",
-    "app": "0.2300",
-    "|diff|": "7.2e-08",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_006970.jpg",
-    "rank": 4,
-    "class": "D40",
-    "notebook": "0.2282",
-    "app": "0.2282",
-    "|diff|": "6.2e-09",
-    "match@3dp": "OK"
-  },
-  {
-    "image": "India_006970.jpg",
-    "rank": 5,
-    "class": "D40",
-    "notebook": "0.1897",
-    "app": "0.1897",
-    "|diff|": "4.6e-09",
+    "class": "D20",
+    "notebook": "0.3252",
+    "app": "0.3252",
+    "|diff|": "3.0e-07",
     "match@3dp": "OK"
   }
 ]

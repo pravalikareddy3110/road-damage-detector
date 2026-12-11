@@ -6,7 +6,7 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
 
 > **What it is for:** a student prototype that helps a person decide which road photos to look at first.
 > It is not a safety or maintenance decision tool. It was trained only on Indian roads, misses many defects
-> (validation mAP@50 0.27 on Indian roads, 0.02 on Czech roads) and transfers poorly to other countries.
+> (validation mAP@50 0.25 on Indian roads, 0.01 on Czech roads) and transfers poorly to other countries.
 
 ## Run it in GitHub Codespaces (nothing to install)
 
@@ -72,7 +72,12 @@ python -m pytest -v                  # valid and invalid inputs (wrong type, emp
 
 ## Re-creating the model
 
-Open `colab/Milestone3_export.ipynb` in Google Colab with a T4 GPU runtime and run all cells.
-It downloads RDD2022, trains for 10 epochs (saving a checkpoint to Google Drive after every epoch),
-and writes `model.pth`, `config.json`, `parity_notebook.json` and `parity_images/` to `MyDrive/road_damage_m3/`.
-Copy those into `model/`.
+Open `colab/Milestone2_revised.ipynb` in Google Colab with a T4 GPU runtime and run all cells (about 2 hours).
+It downloads RDD2022, makes the grouped 70/15/15 India train/validation/test split, runs the baseline rule,
+trains two configurations for 10 epochs each (without and with horizontal flip), saving a checkpoint to Google Drive
+after every epoch, and writes the best one to `MyDrive/road_damage_m2_revised/export/`:
+`model.pth`, `config.json`, `parity_notebook.json` and `parity_images/` (copy these into `model/`), plus
+`experiments.csv`, `training_history.json`, `training_curves.png` and `split.json` (in `evidence/`).
+The run with all its outputs is `colab/Milestone2_revised_executed.ipynb`. The test split is not evaluated in these notebooks.
+
+`colab/Milestone3_export.ipynb` is the earlier retraining (80/20 split, no test set), kept for reference.

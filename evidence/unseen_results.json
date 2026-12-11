@@ -2,68 +2,44 @@
   {
     "file": "unseen1_bengaluru_potholes.jpg",
     "status": 200,
-    "n_shown": 1,
-    "shown": [
-      [
-        "D40 - Pothole",
-        0.837
-      ]
-    ],
+    "n_shown": 0,
+    "shown": [],
     "top": [
       "D40 - Pothole",
-      0.837
+      0.393
     ],
-    "inference_ms": 2922.3
+    "inference_ms": 1348.7
   },
   {
     "file": "unseen2_montreal_pothole.jpg",
     "status": 200,
-    "n_shown": 1,
-    "shown": [
-      [
-        "D40 - Pothole",
-        0.612
-      ]
-    ],
-    "top": [
-      "D40 - Pothole",
-      0.612
-    ],
-    "inference_ms": 2470.7
+    "n_shown": 0,
+    "shown": [],
+    "top": null,
+    "inference_ms": 1057.6
   },
   {
     "file": "unseen3_croatia_cracked_road.jpg",
     "status": 200,
     "n_shown": 0,
     "shown": [],
-    "top": [
-      "D40 - Pothole",
-      0.125
-    ],
-    "inference_ms": 1993.4
+    "top": null,
+    "inference_ms": 1126.8
   },
   {
     "file": "unseen4_northern_ireland_damaged_road.jpg",
     "status": 200,
-    "n_shown": 3,
+    "n_shown": 1,
     "shown": [
       [
         "D20 - Alligator Crack",
-        0.733
-      ],
-      [
-        "D40 - Pothole",
-        0.536
-      ],
-      [
-        "D40 - Pothole",
-        0.502
+        0.933
       ]
     ],
     "top": [
       "D20 - Alligator Crack",
-      0.733
+      0.933
     ],
-    "inference_ms": 2389.4
+    "inference_ms": 1956.5
   }
 ]

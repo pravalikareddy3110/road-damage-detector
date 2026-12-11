@@ -1,14 +1,15 @@
 ============================= test session starts =============================
 platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\kprav\.venvs\rdd\Scripts\python.exe
 rootdir: C:\Users\kprav\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\caba4608-e710-4ef8-a543-e4d18d1edb6c\4e8c9336-c056-456d-b0f9-7ac3b8025929\scratch-2026-12-10-204404\road-damage-detector
-collecting ... collected 7 items
+collecting ... collected 8 items
 
-tests/test_app.py::test_home_page_loads PASSED                           [ 14%]
-tests/test_app.py::test_valid_image_returns_prediction PASSED            [ 28%]
-tests/test_app.py::test_png_is_accepted PASSED                           [ 42%]
-tests/test_app.py::test_invalid_inputs_give_message_not_crash[hello, I am not an image-notes.txt-not supported] PASSED [ 57%]
-tests/test_app.py::test_invalid_inputs_give_message_not_crash[-empty.jpg-empty] PASSED [ 71%]
-tests/test_app.py::test_invalid_inputs_give_message_not_crash[\xff\xd8 definitely not a real jpeg-fake.jpg-not a readable] PASSED [ 85%]
+tests/test_app.py::test_home_page_loads PASSED                           [ 12%]
+tests/test_app.py::test_valid_image_returns_prediction PASSED            [ 25%]
+tests/test_app.py::test_result_page_renders PASSED                       [ 37%]
+tests/test_app.py::test_png_is_accepted PASSED                           [ 50%]
+tests/test_app.py::test_invalid_inputs_give_message_not_crash[hello, I am not an image-notes.txt-not supported] PASSED [ 62%]
+tests/test_app.py::test_invalid_inputs_give_message_not_crash[-empty.jpg-empty] PASSED [ 75%]
+tests/test_app.py::test_invalid_inputs_give_message_not_crash[\xff\xd8 definitely not a real jpeg-fake.jpg-not a readable] PASSED [ 87%]
 tests/test_app.py::test_no_file_selected PASSED                          [100%]
 
-============================= 7 passed in 25.64s ==============================
+============================= 8 passed in 11.57s ==============================
