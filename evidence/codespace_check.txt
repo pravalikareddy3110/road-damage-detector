@@ -1,1 +1,1 @@
-The codespace uses the same files as the laptop, so it runs the same model and gives the same predictions; it was checked end to end in a 2-core codespace (the app started on its own and answered uploads).
+Re-checked in a 2-core codespace with the current model (commit 3bebe69, B_hflip): the parity check passed (15 of 15 scores match the notebook to 3 dp), all 8 tests passed, and an upload through the codespace's web address returned D20 at 91.8% for the Northern Ireland photo in 0.78 s, the same score as on the laptop for that file.
