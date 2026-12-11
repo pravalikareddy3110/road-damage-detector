@@ -475,6 +475,15 @@ code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; backg
 .foot strong { color: var(--text); }
 
 /* ================================================================ RESPONSIVE */
+/* short desktop windows: keep the sticky stack (and its 3D tilt) inside the visible height */
+@media (min-width: 1001px) and (max-height: 820px) {
+  .story-viz { gap: 10px; }
+  .stack { max-width: min(600px, calc((100vh - var(--nav-h) - 90px) * 1.45)); }
+  .stack-layers { transform: rotateX(calc(var(--tx) + var(--dy))) rotateZ(calc(var(--tz) + var(--dx))) scale(.78); }
+  .stack.exploded .stack-layers { --gap: 44px; transform: rotateX(calc(var(--tx) + var(--dy))) rotateZ(calc(var(--tz) + var(--dx))) translateZ(-90px) scale(.62); }
+  .hero-3d { height: calc(100vh - var(--nav-h) - 40px); }
+  .terrain { height: calc(100vh - var(--nav-h) - 40px); }
+}
 @media (max-width: 1000px) {
   .links { display: none; }
   .status { margin-left: auto; }

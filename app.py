@@ -126,9 +126,9 @@ def remembered_threshold() -> int:
         return default_threshold()
 
 
-def to_data_url(image) -> str:
+def to_data_url(image, quality: int = 90) -> str:
     buf = io.BytesIO()
-    image.save(buf, format="JPEG", quality=90)
+    image.save(buf, format="JPEG", quality=quality)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
@@ -148,9 +148,12 @@ def predict():
     # Boxes are drawn in the page as HTML overlays (animated, hoverable, filtered live by the
     # slider), so send the clean photo plus every candidate the model returned (up to 100, all
     # >= 5%). Sending all of them keeps the live count equal to the server's count at any setting.
-    image_url = to_data_url(image)
+    image_url = to_data_url(image)          # full size: the main photo and the Download button
+    preview = image.copy()
+    preview.thumbnail((1280, 1280))         # the stage layers and the 3D view only need a smaller copy
+    preview_url = to_data_url(preview, quality=85)
     ex = result.pop("explain")
-    pipeline = dict(photo=image_url, input=ex["input_view"], heat=ex["heatmap"], obj=ex["objectness"],
+    pipeline = dict(photo=preview_url, input=ex["input_view"], heat=ex["heatmap"], obj=ex["objectness"],
                     channels=ex["channels"], size=result["image_size"], resized=ex["resized"], padded=ex["padded"],
                     feature_maps=ex["feature_maps"], n_proposals=ex["n_proposals"], proposals=ex["proposals"],
                     candidates=result["detections"], threshold=threshold, stage_ms=ex["stage_ms"], live=True)
@@ -160,6 +163,7 @@ def predict():
         result=result,
         candidates=result["detections"],
         image_url=image_url,
+        preview_url=preview_url,
         pipeline=pipeline,
         **page_args(threshold),
     )

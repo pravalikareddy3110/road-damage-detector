@@ -164,3 +164,14 @@ def test_sample_photos_are_served_and_nothing_else(client):
     assert client.get("/samples/unseen1_bengaluru_potholes.jpg").status_code == 200
     assert client.get("/samples/model.pth").status_code == 404
     assert client.get("/samples/..%2Fapp.py").status_code == 404
+
+
+def test_large_photo_is_embedded_full_size_only_once(client):
+    """The stage layers and 3D view use a smaller copy, so a phone photo does not make a huge page."""
+    buf = io.BytesIO()
+    Image.open(PARITY_DIR / "India_000053.jpg").resize((4000, 3000)).save(buf, format="JPEG", quality=90)
+    r = post(client, "/predict", buf.getvalue(), "big.jpg")
+    html = r.data.decode()
+    full = html.split('id="photo"')[0].rsplit('src="', 1)[1].split('"')[0]   # the main photo's data URL
+    assert r.status_code == 200 and html.count(full) == 1
+    assert len(r.data) < 6_000_000
