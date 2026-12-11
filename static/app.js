@@ -95,7 +95,7 @@
 
   // Result page: fill confidence bars, link boxes and list rows on hover.
   document.querySelectorAll(".det .bar span").forEach((bar, i) => {
-    setTimeout(() => { bar.style.width = bar.dataset.w + "%"; }, 450 + i * 90);
+    setTimeout(() => { bar.style.width = bar.dataset.w + "%"; }, 450 + Math.min(i, 10) * 90);  // stagger only the first rows
   });
   const link = (i, on) => document.querySelectorAll(`[data-i="${i}"]`).forEach((el) => el.classList.toggle("hot", on));
   document.querySelectorAll("[data-i]").forEach((el) => {
