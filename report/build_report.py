@@ -152,11 +152,13 @@ The <b>model/</b> folder holds only data files. Swapping in a retrained model me
 
 <h2>3. The interface</h2>
 <div class="shots">
- <figure><img src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input: drag-and-drop upload with a preview, a key to the four damage types and the confidence-threshold slider. The same purpose statement sits below the form on every page.</figcaption></figure>
- <figure><img src="{img(EV / 'screenshot_result.png', 1200)}"><figcaption>Result: the verdict, the live threshold slider with per-class counts, boxes on the photo (dashed when under 50%), each region's confidence, and the prediction time.</figcaption></figure>
+ <figure><img src="{img(EV / 'screenshot_input.png', 1200)}"><figcaption>Input (dark theme): drag-and-drop upload that checks the file type and size before sending, a preview with a Remove button, the confidence-threshold slider, and the purpose statement found on every page.</figcaption></figure>
+ <figure><img src="{img(EV / 'screenshot_result.png', 1200)}"><figcaption>Result: the verdict, the live slider, damage-type filter buttons with counts, reset, a switch for every label, download of the annotated image, and boxes (dashed under 50%) linked to the list.</figcaption></figure>
 </div>
 <p>The result page shows the <b>prediction</b> (damage found or not, and how many regions), the <b>confidence</b> of each region as a percentage and a bar, and the image with coloured boxes.
 A <b>confidence-threshold slider</b> (5–95%, default {cfg['display_score_threshold']:.0%}) decides which detections are drawn. It can be set before uploading, and on the result page moving it re-filters the boxes, the list, the verdict and the per-class counts at once, without running the model again (every candidate is already in the page with its score). The server also checks the value, so a bad one gives a message, not a crash.
+Buttons for each damage type hide or show that type; clicking a box or a row (or pressing Enter on a row) highlights it on both sides; <i>Reset</i> returns to the default; and <i>Download image</i> saves the photo with the boxes currently shown, at full resolution.
+The upload form checks type and size in the browser before sending (the server checks again), and <i>Detect damage</i> stays disabled until a valid photo is chosen.
 If no detection passes, the page says so and still reports the strongest candidate, so the user can see how close it came.
 Every page ends with an <b>honest statement</b>: this is a prototype to help a person prioritise which photos to look at, not a safety or maintenance tool. It was trained only on Indian roads, has validation mAP@50 of {cfg['val_map50']:.2f}, misses transverse cracks, and does much worse on other countries' roads.</p>
 

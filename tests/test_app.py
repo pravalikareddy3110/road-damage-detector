@@ -113,3 +113,17 @@ def test_result_page_has_live_slider(client):
 def test_upload_form_remembers_threshold(client):
     assert b'value="30"' in client.get("/?threshold=30").data
     assert b'value="50"' in client.get("/?threshold=oops").data  # bad value falls back to the default
+
+
+def test_result_page_has_working_controls(client):
+    """The widgets app.js drives must be in the page: type filters, reset, labels switch, download."""
+    html = post_with_threshold(client, "/predict", "30").data.decode()
+    assert html.count('data-filter="') == 4 and 'aria-pressed="true"' in html
+    assert "data-reset" in html and 'id="all-labels"' in html and "data-download" in html
+    assert html.count("data-box=") == html.count('class="box')    # every box carries its pixel coordinates
+
+
+def test_upload_page_has_remove_button_and_dark_theme(client):
+    html = client.get("/").data.decode()
+    assert 'id="clear"' in html and 'id="client-error"' in html
+    assert '<meta name="color-scheme" content="dark">' in html

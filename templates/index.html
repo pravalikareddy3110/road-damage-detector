@@ -7,28 +7,38 @@
   </div>
   {% endif %}
 
-  <section class="card reveal">
-    <h2>Upload a road photo</h2>
-    <p class="meta">JPG or PNG, up to 10 MB. A photo taken from a car or while walking along the road works best.</p>
-    <div class="legend key" aria-label="Damage types the model looks for">
-      {% for id in [1, 2, 3, 4] %}
-      <span class="lg" style="--c: var(--c{{ id }})"><i></i>{{ config.class_names[id|string] }}</span>
-      {% endfor %}
+  <section class="card reveal" aria-labelledby="upload-title">
+    <div class="card-head">
+      <div>
+        <h2 id="upload-title">Upload a road photo</h2>
+        <p class="meta">JPG or PNG, up to 10 MB. A photo taken from a car or while walking along the road works best.</p>
+      </div>
     </div>
+    <ul class="key" aria-label="Damage types the model looks for">
+      {% for id in [1, 2, 3, 4] %}
+      <li style="--c: var(--c{{ id }})"><i></i>{{ config.class_names[id|string] }}</li>
+      {% endfor %}
+    </ul>
 
-    <form id="upload" action="/predict" method="post" enctype="multipart/form-data">
+    <form id="upload" action="/predict" method="post" enctype="multipart/form-data" novalidate>
       <label class="drop" id="drop">
-        <input type="file" name="image" id="file" accept=".jpg,.jpeg,.png">
-        <div class="icon">
+        <input type="file" name="image" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="hint">
+        <span class="icon" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-        </div>
+        </span>
         <strong>Drop a road photo here</strong>
         <span>or <span class="browse">browse your files</span></span>
       </label>
 
+      <div class="client-error" id="client-error" role="alert" hidden></div>
+
       <div class="preview" id="preview">
         <div class="scan"><img id="thumb" alt="Selected photo preview"></div>
-        <div><div class="name" id="fname"></div><div class="size" id="fsize"></div></div>
+        <div class="preview-text"><div class="name" id="fname"></div><div class="size" id="fsize"></div></div>
+        <button type="button" class="btn ghost sm" id="clear" aria-label="Remove the chosen photo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          Remove
+        </button>
       </div>
 
       <div class="thr" id="thr-upload">
@@ -45,8 +55,8 @@
       </div>
 
       <div class="actions">
-        <button class="btn" type="submit" id="go"><span class="spinner"></span><span class="txt">Detect damage</span></button>
-        <span class="hint" id="hint">Choose a photo to start.</span>
+        <button class="btn" type="submit" id="go"><span class="spinner" aria-hidden="true"></span><span class="txt">Detect damage</span></button>
+        <span class="hint" id="hint" aria-live="polite">Choose a photo to start.</span>
       </div>
     </form>
   </section>

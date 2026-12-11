@@ -3,40 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0d14">
   <title>Road Damage Detector</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f5b82e'/%3E%3Cpath d='M8 4 5 20M16 4l3 16M12 5v2M12 11v2M12 17v2' stroke='%230a0d14' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="hero">
     <div class="wrap">
-      <div class="logo" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14181f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 3 4 21M16 3l4 18M12 4v2M12 10v3M12 17v3"/>
-        </svg>
-      </div>
-      <div>
-        <h1>Road Damage Detector</h1>
-        <p>Faster R-CNN (MobileNetV3-FPN) trained on RDD2022 India &middot; runs locally on CPU</p>
-      </div>
+      <a class="brand" href="/" aria-label="Road Damage Detector, home">
+        <span class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3 4 21M16 3l4 18M12 4v2M12 10v3M12 17v3"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Road Damage Detector</span>
+          <span class="brand-sub">Faster R-CNN (MobileNetV3-FPN) &middot; trained on RDD2022 India &middot; runs on CPU</span>
+        </span>
+      </a>
+      <span class="status" title="The model runs on this computer's CPU"><i></i>Model loaded</span>
     </div>
     <div class="lane" aria-hidden="true"></div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     {% block content %}{% endblock %}
 
-    <section class="card purpose reveal">
-      <h2>What this system is for</h2>
+    <section class="card purpose reveal" aria-labelledby="purpose-title">
+      <h2 id="purpose-title">What this system is for</h2>
       <p>A student prototype that marks likely cracks and potholes in a road photo, to help a person decide which images to look at first.
          It is <strong>not</strong> a safety or maintenance decision tool.</p>
       <p>It was trained only on Indian road images. On that validation data it finds damage with mAP@50 of {{ "%.2f"|format(config.val_map50) }},
          so it misses many defects and raises false alarms. It almost never detects transverse cracks (D10), and it does much worse on roads from other
          countries (mAP@50 {{ "%.3f"|format(config.czech_map50) }} on Czech roads).</p>
-      <div class="stats">
-        <span class="chip">Validation mAP@50 {{ "%.2f"|format(config.val_map50) }}</span>
-        <span class="chip">Czech roads mAP@50 {{ "%.3f"|format(config.czech_map50) }}</span>
-        <span class="chip">Default threshold {{ "%.0f"|format(config.display_score_threshold * 100) }}% (adjustable)</span>
-      </div>
+      <dl class="stats">
+        <div><dt>Validation mAP@50</dt><dd>{{ "%.2f"|format(config.val_map50) }}</dd></div>
+        <div><dt>Czech roads mAP@50</dt><dd>{{ "%.3f"|format(config.czech_map50) }}</dd></div>
+        <div><dt>Default threshold</dt><dd>{{ "%.0f"|format(config.display_score_threshold * 100) }}%</dd></div>
+      </dl>
     </section>
   </main>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>

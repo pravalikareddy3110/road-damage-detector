@@ -18,6 +18,7 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
    or open the **Ports** tab and click the globe icon next to port 5000.
 4. Upload a JPG or PNG road photo. Sample photos are in `unseen_inputs/`; download one from the file explorer first.
    Use the **confidence threshold** slider (default 50%) to show more or fewer boxes; on the result page it updates live.
+   The result page can also hide or show each damage type, highlight a box by clicking it, and download the annotated image.
 
 If the app isn't running, type `python app.py` in the terminal. To run the tests, open a second terminal and run `python -m pytest -v`.
 
@@ -31,7 +32,7 @@ model/
   config.json        Architecture, class labels, thresholds, versions and validation metrics
   parity_notebook.json + parity_images/   Notebook outputs for the parity check
 templates/           HTML pages (Jinja2)
-static/              style.css and app.js (drag-and-drop, live confidence slider, animations)
+static/              style.css (dark theme) and app.js (upload checks, live slider, filters, download)
 colab/               The Colab notebook that retrains the model and writes everything in model/
 scripts/             parity_check.py, collect_evidence.py, time_inference.py, check_architecture.py
 tests/test_app.py    Automated tests, including invalid inputs and the confidence threshold
