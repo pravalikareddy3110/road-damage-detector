@@ -126,5 +126,5 @@ installs the CPU-only requirements, and starts the app, which listens on 0.0.0.0
 <li>The app starts by itself in the terminal (<code>python app.py</code>). When port 5000 appears, click <b>Open in Browser</b>, or use the globe icon in the <b>Ports</b> tab.</li>
 <li>Upload a JPG or PNG road photo. Run the tests in a second terminal with <code>python -m pytest -v</code>.</li>
 </ol>
-<p>Re-checked in a 2-core codespace with the current model (commit 3bebe69, B_hflip): the parity check passed (15 of 15 scores match the notebook to 3 dp), all 8 tests passed, and an upload through the codespace&#x27;s web address returned D20 at 91.8% for the Northern Ireland photo in 0.78 s, the same score as on the laptop for that file.</p></div>
+<p>Re-checked in a 2-core codespace with the final version (commit ffaf2f0): the parity check passed (15 of 15 scores match the notebook to 3 dp) and all 18 tests passed. An upload through the codespace&#x27;s web address at a 30% threshold returned the same 4 regions as on the laptop (top: D20 at 93.3%) in about 1.0 s, and moving the slider to 95% and to 10% updated the page live to 0 and 10 regions, again matching the laptop.</p></div>
 </body></html>
