@@ -22,7 +22,8 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
 
 If the browser shows **HTTP ERROR 502**, the app is not running yet: open the **Terminal** tab and wait for
 `Running on http://0.0.0.0:5000` (the first start installs PyTorch first), then reload the page.
-If the terminal shows only a `$` prompt, type `python app.py`, wait about 10 seconds, and reload. To run the tests, open a second terminal and run `python -m pytest -v`.
+If the terminal shows only a `$` prompt, or an error such as `No module named 'flask'`, run
+`bash .devcontainer/setup.sh && python app.py` (it installs anything missing, then starts the app), and reload. To run the tests, open a second terminal and run `python -m pytest -v`.
 
 ## What the website shows
 
