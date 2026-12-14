@@ -175,3 +175,9 @@ def test_large_photo_is_embedded_full_size_only_once(client):
     full = html.split('id="photo"')[0].rsplit('src="', 1)[1].split('"')[0]   # the main photo's data URL
     assert r.status_code == 200 and html.count(full) == 1
     assert len(r.data) < 6_000_000
+
+
+def test_shared_result_link_goes_to_upload_form(client):
+    """Someone opening a copied /predict link gets the upload form, not 405."""
+    r = client.get("/predict")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/#try")

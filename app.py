@@ -22,7 +22,7 @@ from pathlib import Path
 
 from functools import lru_cache
 
-from flask import Flask, abort, jsonify, render_template, request, send_file
+from flask import Flask, abort, jsonify, redirect, render_template, request, send_file
 
 from inference import InvalidImageError, RoadDamageDetector
 
@@ -135,6 +135,12 @@ def to_data_url(image, quality: int = 90) -> str:
 @app.get("/")
 def index():
     return render_template("index.html", **page_args(remembered_threshold()))
+
+
+@app.get("/predict")
+def predict_link():
+    """A result page is not stored, so a copied /predict link opens the upload form instead of an error."""
+    return redirect("/#try")
 
 
 @app.post("/predict")
