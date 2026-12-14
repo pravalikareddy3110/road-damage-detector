@@ -20,7 +20,9 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
    Use the **confidence threshold** slider (default 50%) to show more or fewer boxes; on the result page it updates live.
    The result page can also hide or show each damage type, highlight a box by clicking it, and download the annotated image.
 
-If the app isn't running, type `python app.py` in the terminal. To run the tests, open a second terminal and run `python -m pytest -v`.
+If the browser shows **HTTP ERROR 502**, the app is not running yet: open the **Terminal** tab and wait for
+`Running on http://0.0.0.0:5000` (the first start installs PyTorch first), then reload the page.
+If the terminal shows only a `$` prompt, type `python app.py`, wait about 10 seconds, and reload. To run the tests, open a second terminal and run `python -m pytest -v`.
 
 ## What the website shows
 
