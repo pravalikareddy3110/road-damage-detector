@@ -18,9 +18,20 @@ import base64
 import io
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 from functools import lru_cache
+
+# In Codespaces, "python app.py" first finishes any missing setup (packages, model), then restarts itself
+# so the new packages are found. Without this, starting it too early fails with "No module named 'flask'".
+if __name__ == "__main__" and os.environ.get("CODESPACES") == "true" and not os.environ.get("RDD_SETUP_DONE"):
+    setup = Path(__file__).resolve().parent / ".devcontainer" / "setup.sh"
+    if subprocess.run(["bash", str(setup)], env={**os.environ, "PYTHON": sys.executable}).returncode:
+        sys.exit("Setup failed: see the messages above, then run python app.py again.")
+    os.environ["RDD_SETUP_DONE"] = "1"
+    os.execv(sys.executable, [sys.executable, *sys.argv])
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, send_file
 
