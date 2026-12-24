@@ -10,7 +10,7 @@ It uses a Faster R-CNN with a MobileNetV3-Large-FPN backbone, fine-tuned in Goog
 
 ## Run it in GitHub Codespaces (nothing to install)
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/pravalikareddy3110/road-damage-detector?quickstart=1)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/pravalikareddy3110/road-damage-detector)
 
 1. Click the button above (or **Code → Codespaces → Create codespace on main**).
 2. Wait for the setup to finish. The first start takes about 3–5 minutes, because it installs PyTorch and downloads the model.
