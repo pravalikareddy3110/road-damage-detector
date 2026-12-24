@@ -9,6 +9,12 @@ PYTHON="${PYTHON:-python}"
 exec 9>/tmp/road-damage-setup.lock
 flock -n 9 || { echo ">> Setup is already running: waiting for it to finish..."; flock 9; }
 
+# In Codespaces, get the latest code first. This never overwrites local edits: if it can't update cleanly, it carries on.
+if [ "${CODESPACES:-}" = "true" ] && [ "$(git branch --show-current 2>/dev/null)" = "main" ]; then
+  echo ">> Checking for a newer version..."
+  GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 git pull --ff-only --quiet origin main || echo ">> Could not update: continuing with the current copy."
+fi
+
 MODEL_URL=https://github.com/pravalikareddy3110/road-damage-detector/releases/download/v1.0/model.pth
 
 if ! "$PYTHON" -c "import flask, torch, torchvision, PIL" 2>/dev/null; then
