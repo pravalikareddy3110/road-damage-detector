@@ -12,7 +12,7 @@
     "HOST": "0.0.0.0"
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postAttachCommand": "bash .devcontainer/setup.sh && python app.py",
+  "postAttachCommand": "python app.py",
   "forwardPorts": [
     5000
   ],
